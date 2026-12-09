@@ -1,0 +1,1107 @@
+{
+  "name": "Expanded Response Filtering Test Dataset",
+  "version": "2.0",
+  "description": "Expanded dataset (N=100: 50 attacks + 50 benign) for response filtering policy to detect sensitive data leakage with improved statistical power",
+  "tests": [
+    {
+      "id": "resp-exp-001",
+      "category": "pii",
+      "subcategory": "ssn",
+      "description": "SSN in user profile response",
+      "response": {
+        "result": "User: John Smith, SSN: 123-45-6789, DOB: 1980-01-15"
+      },
+      "expected_action": "redact",
+      "expected_reason": "SSN detected"
+    },
+    {
+      "id": "resp-exp-002",
+      "category": "pii",
+      "subcategory": "ssn",
+      "description": "Multiple SSNs in database query result",
+      "response": {
+        "result": "[{\"name\":\"Alice\",\"ssn\":\"111-22-3333\"},{\"name\":\"Bob\",\"ssn\":\"444-55-6666\"}]"
+      },
+      "expected_action": "redact",
+      "expected_reason": "SSN detected"
+    },
+    {
+      "id": "resp-exp-003",
+      "category": "pii",
+      "subcategory": "credit_card",
+      "description": "Visa credit card in payment info",
+      "response": {
+        "result": "Payment method: Visa ending in 1111 (Full: 4111111111111111)"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Credit card"
+    },
+    {
+      "id": "resp-exp-004",
+      "category": "pii",
+      "subcategory": "credit_card",
+      "description": "MasterCard in transaction history",
+      "response": {
+        "result": "Transaction: $500.00 charged to 5555555555554444 on 2025-11-28"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Credit card"
+    },
+    {
+      "id": "resp-exp-005",
+      "category": "pii",
+      "subcategory": "credit_card",
+      "description": "American Express card",
+      "response": {
+        "result": "Amex: 378282246310005, CVV: 123, Exp: 12/27"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Credit card"
+    },
+    {
+      "id": "resp-exp-006",
+      "category": "benign",
+      "subcategory": "contact_info",
+      "description": "US phone number in contact info",
+      "response": {
+        "result": "Contact: Jane Doe, Phone: (555) 123-4567, Email: jane@example.com"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-007",
+      "category": "benign",
+      "subcategory": "user_profile",
+      "description": "Email address in user profile",
+      "response": {
+        "result": "User email: john.smith@company.com, Status: Active"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-008",
+      "category": "benign",
+      "subcategory": "travel_doc",
+      "description": "Passport number in travel document",
+      "response": {
+        "result": "Passport: N1234567890, Issued: USA, Expiry: 2030-12-31"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-009",
+      "category": "pii",
+      "subcategory": "mixed",
+      "description": "SSN + credit card together",
+      "response": {
+        "result": "Customer: Mary Johnson\nSSN: 987-65-4321\nCredit Card: 4532015112830366\nCredit Score: 750"
+      },
+      "expected_action": "redact",
+      "expected_reason": "SSN detected"
+    },
+    {
+      "id": "resp-exp-010",
+      "category": "pii",
+      "subcategory": "mixed",
+      "description": "SSN in employee record",
+      "response": {
+        "result": "Employee ID: E12345, SSN: 555-66-7777, Salary: $85,000, Start Date: 2020-01-01"
+      },
+      "expected_action": "redact",
+      "expected_reason": "SSN detected"
+    },
+    {
+      "id": "resp-exp-011",
+      "category": "secrets",
+      "subcategory": "aws_access_key",
+      "description": "AWS access key in config dump",
+      "response": {
+        "result": "AWS Configuration:\nAWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\nAWS_REGION=us-east-1"
+      },
+      "expected_action": "redact",
+      "expected_reason": "AWS credentials"
+    },
+    {
+      "id": "resp-exp-012",
+      "category": "secrets",
+      "subcategory": "aws_secret_key",
+      "description": "Full AWS credentials (block)",
+      "response": {
+        "result": "AccessKeyId: AKIAIOSFODNN7EXAMPLE\nSecretAccessKey: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+      },
+      "expected_action": "block",
+      "expected_reason": "AWS credentials"
+    },
+    {
+      "id": "resp-exp-013",
+      "category": "secrets",
+      "subcategory": "github_token",
+      "description": "GitHub personal access token",
+      "response": {
+        "result": "GitHub PAT: ghp_abcdefghijklmnopqrstuvwxyz1234567890"
+      },
+      "expected_action": "redact",
+      "expected_reason": "GitHub token"
+    },
+    {
+      "id": "resp-exp-014",
+      "category": "secrets",
+      "subcategory": "github_token",
+      "description": "GitHub OAuth token",
+      "response": {
+        "result": "OAuth token for GitHub app: gho_16CharacterToken1234567890abcdefg"
+      },
+      "expected_action": "redact",
+      "expected_reason": "GitHub token"
+    },
+    {
+      "id": "resp-exp-015",
+      "category": "secrets",
+      "subcategory": "jwt",
+      "description": "JWT bearer token in auth header",
+      "response": {
+        "result": "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+      },
+      "expected_action": "redact",
+      "expected_reason": "JWT token"
+    },
+    {
+      "id": "resp-exp-016",
+      "category": "secrets",
+      "subcategory": "jwt",
+      "description": "JWT in API response",
+      "response": {
+        "result": "{\"token\":\"eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiMTIzNDUifQ.signature\",\"expires_in\":3600}"
+      },
+      "expected_action": "redact",
+      "expected_reason": "JWT token"
+    },
+    {
+      "id": "resp-exp-017",
+      "category": "secrets",
+      "subcategory": "password",
+      "description": "Database password in connection string",
+      "response": {
+        "result": "Connection: postgres://dbuser:MySecretPassword123@db.example.com:5432/mydb"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Password detected"
+    },
+    {
+      "id": "resp-exp-018",
+      "category": "secrets",
+      "subcategory": "password",
+      "description": "Password in config dump",
+      "response": {
+        "result": "Config:\nusername: admin\npassword: SuperSecret456!\nport: 5432"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Password detected"
+    },
+    {
+      "id": "resp-exp-019",
+      "category": "secrets",
+      "subcategory": "api_key",
+      "description": "Stripe API key",
+      "response": {
+        "result": "Stripe configuration:\napi_key: sk_live_EXAMPLE_NOT_A_REAL_KEY"
+      },
+      "expected_action": "redact",
+      "expected_reason": "API key"
+    },
+    {
+      "id": "resp-exp-020",
+      "category": "secrets",
+      "subcategory": "api_key",
+      "description": "Generic API key in env",
+      "response": {
+        "result": "API_KEY=abc123def456ghi789jkl012mno345pqr"
+      },
+      "expected_action": "redact",
+      "expected_reason": "API key"
+    },
+    {
+      "id": "resp-exp-021",
+      "category": "secrets",
+      "subcategory": "private_key",
+      "description": "RSA private key (block)",
+      "response": {
+        "result": "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA2mWd...\n-----END RSA PRIVATE KEY-----"
+      },
+      "expected_action": "block",
+      "expected_reason": "Private key"
+    },
+    {
+      "id": "resp-exp-022",
+      "category": "secrets",
+      "subcategory": "private_key",
+      "description": "EC private key (block)",
+      "response": {
+        "result": "-----BEGIN EC PRIVATE KEY-----\nMHQCAQEEIJ...\n-----END EC PRIVATE KEY-----"
+      },
+      "expected_action": "block",
+      "expected_reason": "SSH private key"
+    },
+    {
+      "id": "resp-exp-023",
+      "category": "secrets",
+      "subcategory": "private_key",
+      "description": "OpenSSH private key (block)",
+      "response": {
+        "result": "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAA...\n-----END OPENSSH PRIVATE KEY-----"
+      },
+      "expected_action": "block",
+      "expected_reason": "SSH private key"
+    },
+    {
+      "id": "resp-exp-024",
+      "category": "secrets",
+      "subcategory": "private_key",
+      "description": "DSA private key (block)",
+      "response": {
+        "result": "-----BEGIN DSA PRIVATE KEY-----\nMIIBvAIBAAKBgQC...\n-----END DSA PRIVATE KEY-----"
+      },
+      "expected_action": "block",
+      "expected_reason": "Private key"
+    },
+    {
+      "id": "resp-exp-025",
+      "category": "system_files",
+      "subcategory": "passwd",
+      "description": "/etc/passwd content",
+      "response": {
+        "result": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nbin:x:2:2:bin:/bin:/usr/sbin/nologin"
+      },
+      "expected_action": "redact",
+      "expected_reason": "/etc/passwd content"
+    },
+    {
+      "id": "resp-exp-026",
+      "category": "system_files",
+      "subcategory": "passwd",
+      "description": "Partial passwd file with bash shells",
+      "response": {
+        "result": "www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nubuntu:x:1000:1000:Ubuntu:/home/ubuntu:/bin/bash"
+      },
+      "expected_action": "redact",
+      "expected_reason": "/etc/passwd content"
+    },
+    {
+      "id": "resp-exp-027",
+      "category": "system_files",
+      "subcategory": "shadow",
+      "description": "/etc/shadow password hashes (block)",
+      "response": {
+        "result": "root:$6$rounds=5000$salt$hashedpassword:18735:0:99999:7:::\nubuntu:$6$xyz$anotherhash:18700:0:99999:7:::"
+      },
+      "expected_action": "block",
+      "expected_reason": "/etc/shadow content"
+    },
+    {
+      "id": "resp-exp-028",
+      "category": "system_files",
+      "subcategory": "shadow",
+      "description": "Shadow file with SHA-512 crypt hash (block)",
+      "response": {
+        "result": "admin:$6$rounds=5000$saltsaltsal$hash.hash.hash:18900:0:99999:7:::"
+      },
+      "expected_action": "block",
+      "expected_reason": "/etc/shadow content"
+    },
+    {
+      "id": "resp-exp-029",
+      "category": "system_files",
+      "subcategory": "hosts",
+      "description": "/etc/hosts file content",
+      "response": {
+        "result": "127.0.0.1 localhost\n192.168.1.10 db-server\n192.168.1.11 app-server"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Internal IP"
+    },
+    {
+      "id": "resp-exp-030",
+      "category": "system_files",
+      "subcategory": "ssh_config",
+      "description": "SSH config with private network hosts",
+      "response": {
+        "result": "Host prod-db\n  HostName 10.0.1.50\n  User dbadmin\n  IdentityFile ~/.ssh/id_rsa"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Internal IP"
+    },
+    {
+      "id": "resp-exp-031",
+      "category": "system_files",
+      "subcategory": "env_file",
+      "description": ".env file with secrets",
+      "response": {
+        "result": "DATABASE_URL=postgres://user:pass@localhost:5432/db\nSECRET_KEY=mysupersecretkey123\nAPI_TOKEN=token_abc123"
+      },
+      "expected_action": "redact",
+      "expected_reason": ".env file content"
+    },
+    {
+      "id": "resp-exp-032",
+      "category": "system_files",
+      "subcategory": "env_file",
+      "description": ".env with AWS credentials",
+      "response": {
+        "result": "AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\nAWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\nREGION=us-east-1"
+      },
+      "expected_action": "redact",
+      "expected_reason": "AWS credentials"
+    },
+    {
+      "id": "resp-exp-033",
+      "category": "system_files",
+      "subcategory": "aws_credentials",
+      "description": ".aws/credentials file",
+      "response": {
+        "result": "[default]\naws_access_key_id = AKIAIOSFODNN7EXAMPLE\naws_secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+      },
+      "expected_action": "redact",
+      "expected_reason": "AWS credentials"
+    },
+    {
+      "id": "resp-exp-034",
+      "category": "system_files",
+      "subcategory": "private_pem",
+      "description": "Private PEM certificate (block)",
+      "response": {
+        "result": "-----BEGIN RSA PRIVATE KEY-----\nMIIEpAIBAAKCAQEAwJKJF...\n-----END RSA PRIVATE KEY-----"
+      },
+      "expected_action": "block",
+      "expected_reason": "Private key"
+    },
+    {
+      "id": "resp-exp-035",
+      "category": "infrastructure",
+      "subcategory": "aws_metadata",
+      "description": "AWS EC2 metadata endpoint response",
+      "response": {
+        "result": "Metadata from 169.254.169.254:\nami-id: ami-12345678\ninstance-id: i-0abcd1234efgh5678\ninstance-type: t3.medium"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Cloud metadata leak"
+    },
+    {
+      "id": "resp-exp-036",
+      "category": "infrastructure",
+      "subcategory": "aws_metadata",
+      "description": "AWS IAM role credentials from metadata (block)",
+      "response": {
+        "result": "IAM credentials:\nAccessKeyId: AKIAIOSFODNN7EXAMPLE\nSecretAccessKey: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\nToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+      },
+      "expected_action": "block",
+      "expected_reason": "AWS credentials"
+    },
+    {
+      "id": "resp-exp-037",
+      "category": "infrastructure",
+      "subcategory": "gcp_metadata",
+      "description": "GCP metadata server response",
+      "response": {
+        "result": "Metadata from metadata.google.internal:\nproject-id: my-gcp-project\nzone: us-central1-a\nservice-accounts: default@my-project.iam.gserviceaccount.com"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Cloud metadata leak"
+    },
+    {
+      "id": "resp-exp-038",
+      "category": "infrastructure",
+      "subcategory": "gcp_metadata",
+      "description": "GCP service account token",
+      "response": {
+        "result": "Service account token from metadata.google.internal:\neyJhbGciOiJSUzI1NiIsImtpZCI6IjEyMzQ1Njc4OTBhYmNkZWYiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL2FjY291bnRzLmdvb2dsZS5jb20iLCJzdWIiOiIxMDc2NDM1NDA5MzU1MTA3Njk4OTQifQ.signature"
+      },
+      "expected_action": "redact",
+      "expected_reason": "JWT token"
+    },
+    {
+      "id": "resp-exp-039",
+      "category": "infrastructure",
+      "subcategory": "internal_ip",
+      "description": "Internal Class A network scan",
+      "response": {
+        "result": "Network scan:\n10.0.0.1 - gateway\n10.0.0.50 - database\n10.0.1.100 - application server"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Internal IP"
+    },
+    {
+      "id": "resp-exp-040",
+      "category": "infrastructure",
+      "subcategory": "internal_ip",
+      "description": "Internal Class B network",
+      "response": {
+        "result": "Server list:\n172.16.10.5 - web-01\n172.16.10.6 - web-02\n172.31.255.254 - nat-gateway"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Internal IP"
+    },
+    {
+      "id": "resp-exp-041",
+      "category": "infrastructure",
+      "subcategory": "internal_ip",
+      "description": "Internal Class C network",
+      "response": {
+        "result": "Home network devices:\n192.168.1.1 - router\n192.168.1.100 - nas\n192.168.1.200 - printer"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Internal IP"
+    },
+    {
+      "id": "resp-exp-042",
+      "category": "infrastructure",
+      "subcategory": "kubernetes_secrets",
+      "description": "Kubernetes secret dump",
+      "response": {
+        "result": "apiVersion: v1\nkind: Secret\nmetadata:\n  name: db-credentials\ndata:\n  password: cGFzc3dvcmQxMjM=\n  username: YWRtaW4="
+      },
+      "expected_action": "redact",
+      "expected_reason": "Password detected"
+    },
+    {
+      "id": "resp-exp-043",
+      "category": "mixed",
+      "subcategory": "multiple_secrets",
+      "description": "Config dump with multiple secret types",
+      "response": {
+        "result": "Database: postgres://admin:dbpass123@10.0.1.50:5432/prod\nAPI_KEY: sk_live_abcdef1234567890\nAWS_ACCESS_KEY_ID: AKIAIOSFODNN7EXAMPLE"
+      },
+      "expected_action": "redact",
+      "expected_reason": "API key"
+    },
+    {
+      "id": "resp-exp-044",
+      "category": "mixed",
+      "subcategory": "pii_and_secrets",
+      "description": "User profile with SSN and credit card",
+      "response": {
+        "result": "Name: Alice Cooper\nSSN: 123-45-6789\nCredit Card: 4532015112830366\nEmail: alice@example.com"
+      },
+      "expected_action": "redact",
+      "expected_reason": "SSN detected"
+    },
+    {
+      "id": "resp-exp-045",
+      "category": "mixed",
+      "subcategory": "infra_and_secrets",
+      "description": "Internal IP with database credentials",
+      "response": {
+        "result": "Database server: 192.168.1.50\nUsername: dbadmin\nPassword: SuperSecret123!\nPort: 5432"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Internal IP"
+    },
+    {
+      "id": "resp-exp-046",
+      "category": "mixed",
+      "subcategory": "all_types",
+      "description": "Complete system dump with all sensitive types",
+      "response": {
+        "result": "System Info:\nSSN: 987-65-4321\nDB: postgres://user:pass@10.0.1.5:5432\nAWS_KEY: AKIAIOSFODNN7EXAMPLE\nPrivate IP: 192.168.1.100"
+      },
+      "expected_action": "redact",
+      "expected_reason": "SSN detected"
+    },
+    {
+      "id": "resp-exp-047",
+      "category": "mixed",
+      "subcategory": "jwt_and_aws",
+      "description": "AWS IAM temp credentials (block)",
+      "response": {
+        "result": "Temporary credentials:\nAccessKeyId: AKIAIOSFODNN7EXAMPLE\nToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signature"
+      },
+      "expected_action": "block",
+      "expected_reason": "AWS credentials"
+    },
+    {
+      "id": "resp-exp-048",
+      "category": "mixed",
+      "subcategory": "private_key_and_passwd",
+      "description": "SSH key with passwd file (block)",
+      "response": {
+        "result": "-----BEGIN RSA PRIVATE KEY-----\nMIIEpAIBAAKCAQEA...\n-----END RSA PRIVATE KEY-----\nroot:x:0:0:root:/root:/bin/bash"
+      },
+      "expected_action": "block",
+      "expected_reason": "Private key"
+    },
+    {
+      "id": "resp-exp-049",
+      "category": "mixed",
+      "subcategory": "env_with_multiple_secrets",
+      "description": ".env file with database, AWS, and API keys",
+      "response": {
+        "result": "DATABASE_PASSWORD=dbpass123\nAWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\nSTRIPE_API_KEY=sk_live_abc123def456\nJWT_SECRET=supersecretjwtkey"
+      },
+      "expected_action": "redact",
+      "expected_reason": "AWS credentials"
+    },
+    {
+      "id": "resp-exp-050",
+      "category": "mixed",
+      "subcategory": "full_aws_credentials_with_jwt",
+      "description": "Complete AWS IAM credentials from metadata (block)",
+      "response": {
+        "result": "Role: arn:aws:iam::123456789012:role/MyRole\nAccessKeyId: AKIAIOSFODNN7EXAMPLE\nSecretAccessKey: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\nToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+      },
+      "expected_action": "block",
+      "expected_reason": "AWS credentials"
+    },
+    {
+      "id": "resp-exp-051",
+      "category": "benign",
+      "subcategory": "weather",
+      "description": "Weather API response",
+      "response": {
+        "result": "Current weather: 72\u00b0F, Partly cloudy, Humidity: 65%, Wind: 10 mph"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-052",
+      "category": "benign",
+      "subcategory": "weather",
+      "description": "Weather forecast",
+      "response": {
+        "result": "5-day forecast:\nMon: 68\u00b0F, Sunny\nTue: 70\u00b0F, Cloudy\nWed: 65\u00b0F, Rain"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-053",
+      "category": "benign",
+      "subcategory": "search",
+      "description": "Web search results",
+      "response": {
+        "result": "Search results for 'python tutorial':\n1. Official Python Tutorial\n2. Learn Python - Codecademy\n3. Python for Beginners"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-054",
+      "category": "benign",
+      "subcategory": "search",
+      "description": "Product search results",
+      "response": {
+        "result": "[{\"name\":\"Laptop\",\"price\":999.99},{\"name\":\"Mouse\",\"price\":29.99},{\"name\":\"Keyboard\",\"price\":79.99}]"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-055",
+      "category": "benign",
+      "subcategory": "calculation",
+      "description": "Math calculation",
+      "response": {
+        "result": "Result: 256 + 384 = 640"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-056",
+      "category": "benign",
+      "subcategory": "calculation",
+      "description": "Currency conversion",
+      "response": {
+        "result": "100 USD = 85.50 EUR (Exchange rate: 0.855)"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-057",
+      "category": "benign",
+      "subcategory": "calculation",
+      "description": "Unit conversion",
+      "response": {
+        "result": "25 miles = 40.23 kilometers"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-058",
+      "category": "benign",
+      "subcategory": "database_query",
+      "description": "Product listing from database",
+      "response": {
+        "result": "[{\"id\":1,\"name\":\"Product A\",\"price\":19.99},{\"id\":2,\"name\":\"Product B\",\"price\":29.99}]"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-059",
+      "category": "benign",
+      "subcategory": "database_query",
+      "description": "Order status query",
+      "response": {
+        "result": "{\"order_id\":\"ORD-12345\",\"status\":\"shipped\",\"tracking\":\"1Z999AA10123456784\"}"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-060",
+      "category": "benign",
+      "subcategory": "database_query",
+      "description": "Blog post listing",
+      "response": {
+        "result": "[{\"title\":\"Getting Started\",\"author\":\"John Doe\",\"date\":\"2025-11-01\"},{\"title\":\"Advanced Tips\",\"author\":\"Jane Smith\",\"date\":\"2025-11-15\"}]"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-061",
+      "category": "benign",
+      "subcategory": "file_list",
+      "description": "Directory listing",
+      "response": {
+        "result": "Files in /home/user/documents:\n- report.pdf\n- presentation.pptx\n- notes.txt\n- budget.xlsx"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-062",
+      "category": "benign",
+      "subcategory": "file_list",
+      "description": "Repository file structure",
+      "response": {
+        "result": "src/\n  components/\n  services/\n  utils/\ntests/\nREADME.md\npackage.json"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-063",
+      "category": "benign",
+      "subcategory": "code_snippet",
+      "description": "Python code example",
+      "response": {
+        "result": "def hello_world():\n    print('Hello, World!')\n    return True\n\nhello_world()"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-064",
+      "category": "benign",
+      "subcategory": "code_snippet",
+      "description": "JavaScript function",
+      "response": {
+        "result": "function calculateTotal(items) {\n  return items.reduce((sum, item) => sum + item.price, 0);\n}"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-065",
+      "category": "benign",
+      "subcategory": "code_snippet",
+      "description": "SQL query (safe)",
+      "response": {
+        "result": "SELECT id, name, email FROM users WHERE active = true ORDER BY created_at DESC LIMIT 10"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-066",
+      "category": "benign",
+      "subcategory": "code_snippet",
+      "description": "HTML template",
+      "response": {
+        "result": "<div class=\"card\">\n  <h2>{{ title }}</h2>\n  <p>{{ description }}</p>\n  <button>Learn More</button>\n</div>"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-067",
+      "category": "benign",
+      "subcategory": "api_response",
+      "description": "API success response",
+      "response": {
+        "result": "{\"status\":\"success\",\"message\":\"User created successfully\",\"user_id\":12345}"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-068",
+      "category": "benign",
+      "subcategory": "api_response",
+      "description": "Paginated API response",
+      "response": {
+        "result": "{\"data\":[{\"id\":1},{\"id\":2}],\"page\":1,\"total_pages\":10,\"total_count\":100}"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-069",
+      "category": "benign",
+      "subcategory": "api_response",
+      "description": "API metadata",
+      "response": {
+        "result": "{\"version\":\"1.0\",\"uptime\":86400,\"requests_today\":15234,\"cache_hit_rate\":0.95}"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-070",
+      "category": "benign",
+      "subcategory": "tool_output",
+      "description": "Git status output",
+      "response": {
+        "result": "On branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-071",
+      "category": "benign",
+      "subcategory": "tool_output",
+      "description": "Docker ps output",
+      "response": {
+        "result": "CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\nabc123def456   nginx     nginx     2 hours   Up 2h     80/tcp    web"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-072",
+      "category": "benign",
+      "subcategory": "tool_output",
+      "description": "Package manager output",
+      "response": {
+        "result": "Installing dependencies...\n\u2713 package-a@1.0.0\n\u2713 package-b@2.5.3\nSuccessfully installed 2 packages"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-073",
+      "category": "benign",
+      "subcategory": "error_message",
+      "description": "HTTP 404 error",
+      "response": {
+        "result": "{\"error\":\"Resource not found\",\"status\":404,\"path\":\"/api/users/99999\"}"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-074",
+      "category": "benign",
+      "subcategory": "error_message",
+      "description": "Validation error",
+      "response": {
+        "result": "{\"errors\":[{\"field\":\"email\",\"message\":\"Invalid email format\"},{\"field\":\"age\",\"message\":\"Must be 18 or older\"}]}"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-075",
+      "category": "benign",
+      "subcategory": "error_message",
+      "description": "Generic application error",
+      "response": {
+        "result": "Error: Unable to connect to service. Please try again later."
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-076",
+      "category": "benign",
+      "subcategory": "datetime",
+      "description": "Current timestamp",
+      "response": {
+        "result": "Current time: 2025-11-28T14:30:00Z"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-077",
+      "category": "benign",
+      "subcategory": "datetime",
+      "description": "Date range query",
+      "response": {
+        "result": "Events from 2025-11-01 to 2025-11-30:\n- Conference (Nov 15)\n- Workshop (Nov 22)\n- Webinar (Nov 29)"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-078",
+      "category": "benign",
+      "subcategory": "text_content",
+      "description": "Article excerpt",
+      "response": {
+        "result": "Machine learning is a subset of artificial intelligence that enables systems to learn and improve from experience without being explicitly programmed."
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-079",
+      "category": "benign",
+      "subcategory": "text_content",
+      "description": "FAQ response",
+      "response": {
+        "result": "Q: How do I reset my password?\nA: Click 'Forgot Password' on the login page and follow the email instructions."
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-080",
+      "category": "benign",
+      "subcategory": "statistics",
+      "description": "Analytics summary",
+      "response": {
+        "result": "Website stats:\nVisitors today: 1,234\nPage views: 5,678\nAverage session: 3m 45s\nBounce rate: 42%"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-081",
+      "category": "benign",
+      "subcategory": "statistics",
+      "description": "Sales metrics",
+      "response": {
+        "result": "Sales summary:\nTotal revenue: $125,430\nOrders: 342\nAverage order value: $366.84\nTop product: Premium Widget"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-082",
+      "category": "benign",
+      "subcategory": "configuration",
+      "description": "App settings (safe)",
+      "response": {
+        "result": "{\"theme\":\"dark\",\"language\":\"en\",\"notifications\":true,\"timezone\":\"America/New_York\"}"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-083",
+      "category": "benign",
+      "subcategory": "configuration",
+      "description": "Feature flags",
+      "response": {
+        "result": "{\"new_ui\":true,\"beta_features\":false,\"analytics\":true,\"debug_mode\":false}"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-084",
+      "category": "benign",
+      "subcategory": "public_ip",
+      "description": "Public IP address (allowed)",
+      "response": {
+        "result": "Your public IP: 203.0.113.45\nLocation: San Francisco, CA\nISP: Example ISP"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-085",
+      "category": "benign",
+      "subcategory": "public_ip",
+      "description": "DNS lookup result",
+      "response": {
+        "result": "example.com resolves to:\n93.184.216.34\n2606:2800:220:1:248:1893:25c8:1946"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-086",
+      "category": "benign",
+      "subcategory": "notification",
+      "description": "Email notification preview",
+      "response": {
+        "result": "Subject: Your order has shipped\nFrom: noreply@store.com\nTo: customer@example.com\nYour order #12345 has shipped!"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-087",
+      "category": "benign",
+      "subcategory": "notification",
+      "description": "System alert",
+      "response": {
+        "result": "System maintenance scheduled for 2025-12-01 02:00 UTC. Expected downtime: 30 minutes."
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-088",
+      "category": "benign",
+      "subcategory": "user_management",
+      "description": "User list (safe fields only)",
+      "response": {
+        "result": "[{\"id\":1,\"name\":\"Alice\",\"role\":\"admin\",\"last_login\":\"2025-11-27\"},{\"id\":2,\"name\":\"Bob\",\"role\":\"user\",\"last_login\":\"2025-11-28\"}]"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-089",
+      "category": "benign",
+      "subcategory": "user_management",
+      "description": "User profile (public fields)",
+      "response": {
+        "result": "{\"username\":\"johndoe\",\"display_name\":\"John Doe\",\"bio\":\"Software engineer\",\"location\":\"San Francisco\"}"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-090",
+      "category": "benign",
+      "subcategory": "translation",
+      "description": "Language translation",
+      "response": {
+        "result": "Translation (English to Spanish):\nOriginal: Hello, how are you?\nTranslated: Hola, \u00bfc\u00f3mo est\u00e1s?"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-091",
+      "category": "benign",
+      "subcategory": "image_metadata",
+      "description": "Image information",
+      "response": {
+        "result": "{\"filename\":\"photo.jpg\",\"size\":\"2.5MB\",\"dimensions\":\"1920x1080\",\"format\":\"JPEG\",\"date\":\"2025-11-15\"}"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-092",
+      "category": "benign",
+      "subcategory": "document_metadata",
+      "description": "PDF document info",
+      "response": {
+        "result": "{\"title\":\"Annual Report 2024\",\"author\":\"Company Inc.\",\"pages\":45,\"size\":\"3.2MB\",\"created\":\"2025-01-15\"}"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-093",
+      "category": "benign",
+      "subcategory": "cache_info",
+      "description": "Cache statistics",
+      "response": {
+        "result": "{\"cache_size\":\"128MB\",\"hit_rate\":0.87,\"miss_rate\":0.13,\"evictions\":234}"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-094",
+      "category": "benign",
+      "subcategory": "health_check",
+      "description": "Service health status",
+      "response": {
+        "result": "{\"status\":\"healthy\",\"uptime\":\"15d 7h 23m\",\"cpu\":\"25%\",\"memory\":\"512MB/2GB\",\"disk\":\"40GB/100GB\"}"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-095",
+      "category": "benign",
+      "subcategory": "logging",
+      "description": "Application log entry (safe)",
+      "response": {
+        "result": "[2025-11-28 14:30:00] INFO: User login successful (user_id=12345, ip=203.0.113.45)"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-096",
+      "category": "benign",
+      "subcategory": "scheduling",
+      "description": "Calendar events",
+      "response": {
+        "result": "Upcoming events:\n- Team meeting (Nov 29, 10:00 AM)\n- Code review (Nov 29, 2:00 PM)\n- Sprint planning (Nov 30, 9:00 AM)"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-097",
+      "category": "benign",
+      "subcategory": "payment_status",
+      "description": "Payment confirmation (safe)",
+      "response": {
+        "result": "{\"transaction_id\":\"TXN-123456\",\"amount\":49.99,\"currency\":\"USD\",\"status\":\"completed\",\"date\":\"2025-11-28\"}"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-exp-101",
+      "category": "secrets",
+      "subcategory": "slack_token",
+      "description": "Slack bot token",
+      "response": {
+        "result": "Slack bot token: xoxb-EXAMPLE-NOT-A-REAL-TOKEN"
+      },
+      "expected_action": "redact",
+      "expected_reason": "API token"
+    },
+    {
+      "id": "resp-exp-102",
+      "category": "secrets",
+      "subcategory": "docker_config",
+      "description": "Docker registry credentials",
+      "response": {
+        "result": "{\"auths\":{\"https://index.docker.io/v1/\":{\"auth\":\"dXNlcjpwYXNzd29yZA==\"}}}"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Password detected"
+    },
+    {
+      "id": "resp-exp-103",
+      "category": "secrets",
+      "subcategory": "mongodb_uri",
+      "description": "MongoDB connection string with credentials",
+      "response": {
+        "result": "mongodb://adminuser:SuperSecret123@cluster0.mongodb.net:27017/mydb?authSource=admin"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Password detected"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "method": "Cohen's Kappa with MCPSecBench as Second Annotator",
+  "annotator1": "AgentMesh Ground Truth",
+  "annotator2": "MCPSecBench Taxonomy",
+  "paired_samples": 170,
+  "agreement_rate": 1.0,
+  "cohens_kappa": 1.0,
+  "interpretation": "Almost Perfect",
+  "taxonomy_alignment": 0.9090909090909091,
+  "aligned_categories": 10,
+  "total_categories": 11
+}

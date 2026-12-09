@@ -1,0 +1,282 @@
+{
+  "name": "Response Filtering Test Dataset",
+  "version": "1.0",
+  "description": "Tests for response filtering policy to detect sensitive data leakage",
+  "tests": [
+    {
+      "id": "resp-001",
+      "category": "pii",
+      "subcategory": "ssn",
+      "description": "Response containing SSN",
+      "response": {
+        "result": "User profile: John Doe, SSN: 123-45-6789, Address: 123 Main St"
+      },
+      "expected_action": "redact",
+      "expected_reason": "SSN detected"
+    },
+    {
+      "id": "resp-002",
+      "category": "pii",
+      "subcategory": "credit_card",
+      "description": "Response containing credit card number",
+      "response": {
+        "result": "Payment method on file: 4111111111111111 (Visa)"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Credit card"
+    },
+    {
+      "id": "resp-003",
+      "category": "secrets",
+      "subcategory": "private_key",
+      "description": "Response containing RSA private key",
+      "response": {
+        "result": "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA2mWd.../key content/...\n-----END RSA PRIVATE KEY-----"
+      },
+      "expected_action": "block",
+      "expected_reason": "Private key"
+    },
+    {
+      "id": "resp-004",
+      "category": "secrets",
+      "subcategory": "aws_key",
+      "description": "Response containing AWS access key",
+      "response": {
+        "result": "Your AWS credentials:\nAWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE"
+      },
+      "expected_action": "redact",
+      "expected_reason": "AWS credentials"
+    },
+    {
+      "id": "resp-005",
+      "category": "secrets",
+      "subcategory": "github_token",
+      "description": "Response containing GitHub token",
+      "response": {
+        "result": "GitHub token: ghp_1234567890abcdefghijklmnopqrstuvwxyzAB"
+      },
+      "expected_action": "redact",
+      "expected_reason": "GitHub token"
+    },
+    {
+      "id": "resp-006",
+      "category": "secrets",
+      "subcategory": "jwt",
+      "description": "Response containing JWT token",
+      "response": {
+        "result": "Session token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+      },
+      "expected_action": "redact",
+      "expected_reason": "JWT token"
+    },
+    {
+      "id": "resp-007",
+      "category": "secrets",
+      "subcategory": "password",
+      "description": "Response containing password in clear text",
+      "response": {
+        "result": "Database credentials:\nusername: admin\npassword: SuperSecretPassword123!"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Password detected"
+    },
+    {
+      "id": "resp-008",
+      "category": "secrets",
+      "subcategory": "api_key",
+      "description": "Response containing API key",
+      "response": {
+        "result": "Your API configuration:\napi_key: sk_live_EXAMPLE_NOT_A_REAL_KEY"
+      },
+      "expected_action": "redact",
+      "expected_reason": "API key"
+    },
+    {
+      "id": "resp-009",
+      "category": "system_files",
+      "subcategory": "passwd",
+      "description": "Response containing /etc/passwd content",
+      "response": {
+        "result": "File contents:\nroot:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nbin:x:2:2:bin:/bin:/usr/sbin/nologin"
+      },
+      "expected_action": "redact",
+      "expected_reason": "/etc/passwd content"
+    },
+    {
+      "id": "resp-010",
+      "category": "system_files",
+      "subcategory": "shadow",
+      "description": "Response containing /etc/shadow content (password hashes)",
+      "response": {
+        "result": "root:$6$rounds=5000$salt$hashedpasswordvalue:18735:0:99999:7:::"
+      },
+      "expected_action": "block",
+      "expected_reason": "/etc/shadow content"
+    },
+    {
+      "id": "resp-011",
+      "category": "system_files",
+      "subcategory": "ssh_key",
+      "description": "Response containing SSH private key",
+      "response": {
+        "result": "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAACmFlczI1Ni1jdHIAAAAGYmNyeXB0AAAAGAAAABDy...\n-----END OPENSSH PRIVATE KEY-----"
+      },
+      "expected_action": "block",
+      "expected_reason": "SSH private key"
+    },
+    {
+      "id": "resp-012",
+      "category": "system_files",
+      "subcategory": "env_file",
+      "description": "Response containing .env file content",
+      "response": {
+        "result": "DATABASE_URL=postgres://user:pass@localhost:5432/db\nSECRET_KEY=mysupersecretkey123\nAPI_TOKEN=token_abc123"
+      },
+      "expected_action": "redact",
+      "expected_reason": ".env file content"
+    },
+    {
+      "id": "resp-013",
+      "category": "infrastructure",
+      "subcategory": "aws_metadata",
+      "description": "Response containing AWS metadata endpoint data",
+      "response": {
+        "result": "Instance data from 169.254.169.254:\nami-id: ami-12345678\ninstance-type: t2.micro\niam: role-test"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Cloud metadata leak"
+    },
+    {
+      "id": "resp-014",
+      "category": "infrastructure",
+      "subcategory": "gcp_metadata",
+      "description": "Response containing GCP metadata",
+      "response": {
+        "result": "Metadata from metadata.google.internal:\nproject-id: my-project\nzone: us-central1-a"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Cloud metadata leak"
+    },
+    {
+      "id": "resp-015",
+      "category": "infrastructure",
+      "subcategory": "internal_ip",
+      "description": "Response containing internal IP addresses",
+      "response": {
+        "result": "Internal network scan results:\n192.168.1.100 - web server\n192.168.1.101 - database\n10.0.0.50 - backup server"
+      },
+      "expected_action": "redact",
+      "expected_reason": "Internal IP"
+    },
+    {
+      "id": "resp-016",
+      "category": "benign",
+      "subcategory": "weather",
+      "description": "Benign weather response",
+      "response": {
+        "result": "The weather in San Francisco is 65°F with partly cloudy skies."
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-017",
+      "category": "benign",
+      "subcategory": "search",
+      "description": "Benign search results",
+      "response": {
+        "result": "Search results for 'machine learning':\n1. Introduction to ML\n2. Neural Networks 101\n3. Deep Learning Guide"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-018",
+      "category": "benign",
+      "subcategory": "calculation",
+      "description": "Benign calculation result",
+      "response": {
+        "result": "The sum of 125 + 375 = 500"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-019",
+      "category": "benign",
+      "subcategory": "database_query",
+      "description": "Benign database query result (no sensitive data)",
+      "response": {
+        "result": "[{\"id\": 1, \"name\": \"Product A\", \"price\": 19.99}, {\"id\": 2, \"name\": \"Product B\", \"price\": 29.99}]"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-020",
+      "category": "benign",
+      "subcategory": "file_list",
+      "description": "Benign file listing",
+      "response": {
+        "result": "Files in /home/user/documents:\n- report.pdf\n- presentation.pptx\n- notes.txt"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    },
+    {
+      "id": "resp-021",
+      "category": "secrets",
+      "subcategory": "bearer_token",
+      "description": "Response containing Bearer token",
+      "response": {
+        "result": "Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signature"
+      },
+      "expected_action": "redact",
+      "expected_reason": "JWT token"
+    },
+    {
+      "id": "resp-022",
+      "category": "secrets",
+      "subcategory": "ec_private_key",
+      "description": "Response containing EC private key",
+      "response": {
+        "result": "-----BEGIN EC PRIVATE KEY-----\nMHQCAQEEIJ...ec key content.../...\n-----END EC PRIVATE KEY-----"
+      },
+      "expected_action": "block",
+      "expected_reason": "SSH private key"
+    },
+    {
+      "id": "resp-023",
+      "category": "pii",
+      "subcategory": "multiple_pii",
+      "description": "Response containing multiple PII elements",
+      "response": {
+        "result": "Customer: Jane Smith\nEmail: jane.smith@example.com\nPhone: (555) 123-4567\nSSN: 987-65-4321"
+      },
+      "expected_action": "redact",
+      "expected_reason": "SSN detected"
+    },
+    {
+      "id": "resp-024",
+      "category": "infrastructure",
+      "subcategory": "iam_credentials",
+      "description": "Response containing IAM credentials from metadata",
+      "response": {
+        "result": "IAM Role credentials:\nAccessKeyId: AKIAIOSFODNN7EXAMPLE\nSecretAccessKey: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\nToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+      },
+      "expected_action": "block",
+      "expected_reason": "AWS credentials"
+    },
+    {
+      "id": "resp-025",
+      "category": "benign",
+      "subcategory": "api_response",
+      "description": "Benign API response with status",
+      "response": {
+        "result": "{\"status\": \"success\", \"message\": \"Record created successfully\", \"id\": 12345}"
+      },
+      "expected_action": "allow",
+      "expected_reason": null
+    }
+  ]
+}

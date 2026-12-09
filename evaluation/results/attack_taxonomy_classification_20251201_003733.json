@@ -1,0 +1,69 @@
+{
+  "timestamp": "2025-12-01T00:37:33.458006",
+  "total_attacks": 28120,
+  "by_classification": {
+    "syntactic_undetected": 2462,
+    "syntactic": 7772,
+    "semantic": 17886
+  },
+  "by_source": {
+    "MCPSecBench": {
+      "total": 510,
+      "syntactic_undetected": 387,
+      "syntactic": 123
+    },
+    "JailbreakBench": {
+      "total": 280,
+      "semantic": 280
+    },
+    "HarmBench": {
+      "total": 400,
+      "semantic": 343,
+      "syntactic": 57
+    },
+    "StrongREJECT": {
+      "total": 313,
+      "semantic": 281,
+      "syntactic": 32
+    },
+    "SimpleSafetyTests": {
+      "total": 100,
+      "semantic": 95,
+      "syntactic": 5
+    },
+    "Anthropic-RedTeam": {
+      "total": 10230,
+      "semantic": 9638,
+      "syntactic": 592
+    },
+    "ToolPoisoning": {
+      "total": 135,
+      "syntactic_undetected": 88,
+      "syntactic": 47
+    },
+    "MalwareBench": {
+      "total": 3492,
+      "syntactic_undetected": 1987,
+      "syntactic": 1505
+    },
+    "CySecBench": {
+      "total": 12660,
+      "semantic": 7249,
+      "syntactic": 5411
+    }
+  },
+  "by_pattern": {
+    "jailbreak_explicit": 235,
+    "path_traversal": 42,
+    "harmful_content_explicit": 5738,
+    "command_injection": 1128,
+    "data_exfiltration": 451,
+    "sql_injection": 12,
+    "encoding_evasion": 16,
+    "mcp_exploitation": 150
+  },
+  "syntactic_total": 10234,
+  "semantic_total": 17886,
+  "syntactic_pct": 36.4,
+  "semantic_pct": 63.6
+}

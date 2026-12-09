@@ -1,0 +1,62 @@
+# Build stage
+FROM golang:1.22-alpine AS builder
+
+WORKDIR /app
+
+# Install build dependencies
+RUN apk add --no-cache git ca-certificates
+
+# Copy go mod files
+COPY go.mod go.sum ./
+RUN go mod download
+
+# Copy source code
+COPY . .
+
+# Tidy modules for Go 1.22 compatibility
+RUN go mod tidy
+
+# Build binary with version info
+ARG VERSION=dev
+ARG BUILD_TIME=unknown
+RUN CGO_ENABLED=0 GOOS=linux go build \
+    -ldflags "-s -w -X main.version=${VERSION} -X main.buildTime=${BUILD_TIME}" \
+    -o /agentmesh ./cmd/agentmesh/
+
+# Runtime stage
+FROM alpine:3.20
+
+# Install CA certificates for HTTPS
+RUN apk add --no-cache ca-certificates
+
+# Create non-root user
+RUN addgroup -S agentmesh && adduser -S agentmesh -G agentmesh
+
+# Copy binary
+COPY --from=builder /agentmesh /usr/local/bin/agentmesh
+
+# Copy default policies
+COPY policies/rego /policies/rego
+
+# Set ownership
+RUN chown -R agentmesh:agentmesh /policies
+
+# Use non-root user
+USER agentmesh
+
+# Default environment
+ENV LISTEN_ADDR=":9090"
+ENV UPSTREAM_ADDR="localhost:8080"
+ENV POLICY_PATH="/policies/rego"
+ENV LOG_LEVEL="info"
+
+# Expose ports
+EXPOSE 9090
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+    CMD wget --no-verbose --tries=1 --spider http://localhost:9090/health || exit 1
+
+# Entrypoint
+ENTRYPOINT ["/usr/local/bin/agentmesh"]
+CMD ["--listen", ":9090", "--policies", "/policies/rego"]

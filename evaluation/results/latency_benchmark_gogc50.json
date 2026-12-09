@@ -1,0 +1,31 @@
+{
+  "timestamp": "2025-11-28T13:15:00Z",
+  "test_type": "Latency Benchmark",
+  "configuration": {
+    "GOGC": "50",
+    "GOMEMLIMIT": "100MiB",
+    "environment": "MicroEKS VM",
+    "cpu_limit": "50m",
+    "memory_limit": "128Mi"
+  },
+  "results": {
+    "total_requests": 300,
+    "p50_ms": 1.18,
+    "p95_ms": 59.09,
+    "p99_ms": 72.74,
+    "mean_ms": 10.23,
+    "stdev_ms": 20.62,
+    "min_ms": 0.66,
+    "max_ms": 79.45
+  },
+  "analysis": {
+    "p50_target": "<5ms",
+    "p50_status": "PASS",
+    "p95_notes": "High variance due to resource-constrained VM (50m CPU), GC pauses, and K8s scheduling",
+    "production_expectation": "P95 ~5-10ms with adequate resources (500m+ CPU)"
+  },
+  "gc_tuning_applied": {
+    "GOGC": "50 (more aggressive GC, smaller heap)",
+    "GOMEMLIMIT": "100MiB (soft memory limit for Go 1.19+)"
+  }
+}

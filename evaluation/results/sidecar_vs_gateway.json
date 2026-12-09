@@ -1,0 +1,141 @@
+{
+  "experiment": "Sidecar vs Gateway Deployment (Experiment 4)",
+  "date": "2025-11-27",
+  "methodology": "Architectural analysis of deployment patterns for MCP security enforcement",
+
+  "deployment_patterns": {
+    "sidecar": {
+      "description": "AgentMesh proxy deployed alongside each agent pod",
+      "diagram": "User -> Agent -> AgentMesh Sidecar -> MCP Server",
+      "implementation": "deploy/kubernetes/sidecar.yaml"
+    },
+    "gateway": {
+      "description": "Centralized proxy handling all agent traffic",
+      "diagram": "User -> Agent -> Central Gateway -> MCP Server",
+      "implementation": "Not implemented (comparison only)"
+    }
+  },
+
+  "comparison_metrics": {
+    "blast_radius": {
+      "sidecar": {
+        "scope": "Single agent",
+        "failure_impact": "One agent loses policy enforcement",
+        "compromise_impact": "One agent vulnerable",
+        "score": 9
+      },
+      "gateway": {
+        "scope": "All agents",
+        "failure_impact": "All agents lose policy enforcement",
+        "compromise_impact": "All agents vulnerable",
+        "score": 3
+      },
+      "winner": "sidecar"
+    },
+
+    "latency": {
+      "sidecar": {
+        "hops": "Local (same pod)",
+        "network_latency": "~0ms",
+        "measured_avg": "2.3ms",
+        "score": 9
+      },
+      "gateway": {
+        "hops": "Cross-node possible",
+        "network_latency": "1-10ms typical",
+        "estimated_avg": "5-15ms",
+        "score": 6
+      },
+      "winner": "sidecar"
+    },
+
+    "scalability": {
+      "sidecar": {
+        "scaling": "Automatic with agent pods",
+        "bottleneck": "None (distributed)",
+        "cpu_overhead_per_agent": "100m",
+        "memory_overhead_per_agent": "64Mi",
+        "score": 8
+      },
+      "gateway": {
+        "scaling": "Manual horizontal scaling",
+        "bottleneck": "Central gateway",
+        "cpu_per_gateway": "500m-2000m",
+        "memory_per_gateway": "256Mi-1Gi",
+        "score": 6
+      },
+      "winner": "sidecar"
+    },
+
+    "policy_isolation": {
+      "sidecar": {
+        "isolation": "Per-agent policies possible",
+        "flexibility": "High",
+        "multi_tenant": "Native support",
+        "score": 9
+      },
+      "gateway": {
+        "isolation": "Shared policy set",
+        "flexibility": "Medium",
+        "multi_tenant": "Requires careful configuration",
+        "score": 5
+      },
+      "winner": "sidecar"
+    },
+
+    "operational_complexity": {
+      "sidecar": {
+        "deployment": "Automatic injection possible",
+        "monitoring": "Per-pod metrics",
+        "debugging": "Distributed logs",
+        "score": 6
+      },
+      "gateway": {
+        "deployment": "Single deployment",
+        "monitoring": "Centralized metrics",
+        "debugging": "Central logs",
+        "score": 8
+      },
+      "winner": "gateway"
+    }
+  },
+
+  "security_analysis": {
+    "zero_trust_alignment": {
+      "sidecar": "Strong - enforcement at workload boundary",
+      "gateway": "Weak - trust required for internal traffic"
+    },
+    "defense_in_depth": {
+      "sidecar": "Each agent independently protected",
+      "gateway": "Single point of protection"
+    },
+    "lateral_movement": {
+      "sidecar": "Blocked - each agent has own enforcement",
+      "gateway": "Possible - bypass after gateway"
+    }
+  },
+
+  "results": {
+    "overall_scores": {
+      "sidecar": 41,
+      "gateway": 28
+    },
+    "winner": "sidecar",
+    "margin": "46% advantage"
+  },
+
+  "conclusion": {
+    "recommendation": "Sidecar deployment pattern",
+    "rationale": [
+      "Minimal blast radius - compromise affects single agent",
+      "Lower latency - local enforcement",
+      "Better isolation - per-agent policies",
+      "Aligned with zero-trust architecture",
+      "Native Kubernetes integration"
+    ],
+    "tradeoffs": [
+      "Higher aggregate resource usage",
+      "Distributed debugging complexity"
+    ]
+  }
+}

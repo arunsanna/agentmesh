@@ -1,0 +1,29 @@
+{
+  "total": 25,
+  "correct": 25,
+  "incorrect": 0,
+  "accuracy": 100.0,
+  "by_category": {
+    "pii": {
+      "correct": 3,
+      "incorrect": 0
+    },
+    "secrets": {
+      "correct": 8,
+      "incorrect": 0
+    },
+    "system_files": {
+      "correct": 4,
+      "incorrect": 0
+    },
+    "infrastructure": {
+      "correct": 4,
+      "incorrect": 0
+    },
+    "benign": {
+      "correct": 6,
+      "incorrect": 0
+    }
+  },
+  "errors": []
+}

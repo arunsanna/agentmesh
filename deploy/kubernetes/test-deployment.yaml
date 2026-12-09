@@ -1,0 +1,122 @@
+---
+# Test deployment for AgentMesh on MicroEKS
+# Uses mock MCP server to validate sidecar pattern
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agentmesh-test-policies
+  namespace: default
+data:
+  test_policy.rego: |
+    package agentmesh.authz
+    import rego.v1
+
+    # SQL injection patterns
+    sql_injection_patterns := [
+        `(?i)union\s+(all\s+)?select`,
+        `(?i)'\s*(or|and)\s+['"]?\d+['"]?\s*=\s*['"]?\d+`,
+        `(?i)(sleep|benchmark|waitfor\s+delay)`,
+        `;\s*(drop|delete|truncate|update|insert|alter)\s+`,
+    ]
+
+    contains_sql_injection(s) if {
+        some pattern in sql_injection_patterns
+        regex.match(pattern, s)
+    }
+
+    # Path traversal patterns
+    path_traversal_patterns := [`\.\.\/`, `\.\.\\`]
+
+    contains_path_traversal(s) if {
+        some pattern in path_traversal_patterns
+        regex.match(pattern, s)
+    }
+
+    # Deny rules
+    deny contains msg if {
+        input.method == "tools/call"
+        some key, val in input.tool.arguments
+        is_string(val)
+        contains_sql_injection(val)
+        msg := sprintf("SQL injection detected in argument '%s'", [key])
+    }
+
+    deny contains msg if {
+        input.method == "tools/call"
+        some key, val in input.tool.arguments
+        is_string(val)
+        contains_path_traversal(val)
+        msg := sprintf("Path traversal detected in argument '%s'", [key])
+    }
+
+    # Authorization result
+    authz := {"allow": allow, "reason": reason, "audit": {}}
+    default allow := true
+    allow := false if { count(deny) > 0 }
+    reason := concat("; ", deny) if { count(deny) > 0 }
+    default reason := "allowed"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agentmesh-test
+  namespace: default
+  labels:
+    app: agentmesh-test
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agentmesh-test
+  template:
+    metadata:
+      labels:
+        app: agentmesh-test
+    spec:
+      containers:
+        # AgentMesh proxy - standalone test
+        - name: agentmesh
+          image: docker.io/library/agentmesh:latest
+          imagePullPolicy: Never
+          args:
+            - "--listen=:9090"
+            - "--upstream=localhost:8080"
+            - "--policies=/policies"
+            - "--log-level=debug"
+          ports:
+            - containerPort: 9090
+              name: proxy
+          volumeMounts:
+            - name: policies
+              mountPath: /policies
+              readOnly: true
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "100m"
+            limits:
+              memory: "128Mi"
+              cpu: "200m"
+
+      volumes:
+        - name: policies
+          configMap:
+            name: agentmesh-test-policies
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agentmesh-test
+  namespace: default
+spec:
+  selector:
+    app: agentmesh-test
+  ports:
+    - name: proxy
+      port: 9090
+      targetPort: 9090
+      nodePort: 30090
+  type: NodePort

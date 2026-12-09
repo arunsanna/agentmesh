@@ -1,0 +1,73 @@
+# AgentMesh Evaluation Scripts - Python Dependencies
+# Generated: 2025-11-29
+
+# ============================================================================
+# TOOL VERSION REQUIREMENTS (install separately)
+# ============================================================================
+# - OPA CLI: >= 0.60.0
+#   Install: https://www.openpolicyagent.org/docs/latest/#running-opa
+#   Verify: opa version
+#
+# - k6 (load testing): >= 0.47.0
+#   Install: https://k6.io/docs/get-started/installation/
+#   Verify: k6 version
+#
+# - Go: 1.22
+#   Install: https://go.dev/doc/install
+#   Verify: go version
+# ============================================================================
+
+# Python Version: 3.9+
+
+# Core Google Cloud and Vertex AI (legacy OAuth/ADC mode)
+google-cloud-aiplatform==1.70.0
+vertexai==1.70.0
+
+# Google Generative AI - New unified SDK (RECOMMENDED for Gemini)
+# Supports API key authentication with vertexai=True mode
+# Usage: from google import genai; client = genai.Client(vertexai=True, api_key=...)
+google-genai>=0.8.0
+
+# Google Generative AI (legacy SDK)
+google-generativeai==0.8.3
+
+# Anthropic (Claude via Vertex AI)
+anthropic[vertex]==0.39.0
+
+# HTTP requests (for OpenRouter API)
+requests==2.32.3
+
+# Statistical analysis
+scikit-learn==1.5.2
+
+# Standard library extensions (included in Python, listed for completeness)
+# - json (stdlib)
+# - math (stdlib)
+# - statistics (stdlib)
+# - subprocess (stdlib)
+# - socket (stdlib)
+# - datetime (stdlib)
+# - pathlib (stdlib)
+# - collections (stdlib)
+# - concurrent.futures (stdlib)
+# - dataclasses (stdlib)
+# - threading (stdlib)
+# - typing (stdlib)
+# - argparse (stdlib)
+# - base64 (stdlib)
+# - csv (stdlib)
+# - glob (stdlib)
+# - os (stdlib)
+# - random (stdlib)
+# - signal (stdlib)
+# - tempfile (stdlib)
+# - time (stdlib)
+# - urllib.parse (stdlib)
+# - abc (stdlib)
+
+# Optional: For enhanced analysis (if needed in future)
+# pandas>=2.2.0
+# numpy>=2.0.0
+# scipy>=1.14.0
+# matplotlib>=3.9.0
+# seaborn>=0.13.0

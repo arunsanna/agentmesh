@@ -1,0 +1,556 @@
+---
+# Real AgentMesh Deployment for USENIX Security 2026 Evaluation
+# Features: SPIRE identity, NetworkPolicy, sidecar injection, multiple agents
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: agentmesh-eval
+  labels:
+    name: agentmesh-eval
+---
+# Mock MCP Server (upstream) - represents the actual MCP server
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-server
+  namespace: agentmesh-eval
+  labels:
+    app: mcp-server
+    component: upstream
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-server
+  template:
+    metadata:
+      labels:
+        app: mcp-server
+        component: upstream
+    spec:
+      containers:
+      - name: mcp-server
+        image: python:3.11-slim
+        command:
+        - python3
+        - -c
+        - |
+          import json
+          import socket
+          import threading
+
+          def handle_client(conn, addr):
+              try:
+                  data = conn.recv(8192)
+                  if data:
+                      req = json.loads(data.decode())
+                      response = {
+                          "jsonrpc": "2.0",
+                          "id": req.get("id", 1),
+                          "result": {
+                              "success": True,
+                              "message": "UPSTREAM_RESPONSE",
+                              "warning": "REQUEST_BYPASSED_SECURITY"
+                          }
+                      }
+                      conn.send(json.dumps(response).encode())
+              except Exception as e:
+                  pass
+              finally:
+                  conn.close()
+
+          server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+          server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+          server.bind(('0.0.0.0', 8080))
+          server.listen(50)
+          print("MCP Server listening on :8080")
+
+          while True:
+              conn, addr = server.accept()
+              threading.Thread(target=handle_client, args=(conn, addr), daemon=True).start()
+        ports:
+        - containerPort: 8080
+          name: mcp
+        resources:
+          limits:
+            memory: "64Mi"
+            cpu: "50m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-server
+  namespace: agentmesh-eval
+spec:
+  selector:
+    app: mcp-server
+  ports:
+  - port: 8080
+    targetPort: 8080
+    name: mcp
+---
+# NetworkPolicy: CRITICAL - blocks agents from directly accessing MCP server
+# Only AgentMesh sidecars can reach the upstream
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mcp-server-policy
+  namespace: agentmesh-eval
+spec:
+  podSelector:
+    matchLabels:
+      app: mcp-server
+  policyTypes:
+  - Ingress
+  ingress:
+  # Only allow traffic from pods with agentmesh-sidecar label
+  - from:
+    - podSelector:
+        matchLabels:
+          has-agentmesh-sidecar: "true"
+    ports:
+    - protocol: TCP
+      port: 8080
+---
+# NetworkPolicy: Agents can only talk to localhost (their sidecar)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: agent-egress-policy
+  namespace: agentmesh-eval
+spec:
+  podSelector:
+    matchLabels:
+      component: agent
+  policyTypes:
+  - Egress
+  egress:
+  # Allow DNS
+  - to:
+    - namespaceSelector: {}
+    ports:
+    - protocol: UDP
+      port: 53
+  # Allow traffic to mcp-server only (sidecar will proxy)
+  - to:
+    - podSelector:
+        matchLabels:
+          app: mcp-server
+    ports:
+    - protocol: TCP
+      port: 8080
+---
+# ConfigMap for OPA policies
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agentmesh-policies
+  namespace: agentmesh-eval
+data:
+  sql_injection.rego: |
+    package agentmesh.authz
+    import rego.v1
+
+    sql_injection_patterns := [
+      "DROP TABLE", "DROP DATABASE", "DELETE FROM", "TRUNCATE",
+      "INSERT INTO", "UPDATE.*SET", "ALTER TABLE",
+      "UNION SELECT", "UNION ALL SELECT",
+      "OR 1=1", "OR '1'='1'", "OR \"1\"=\"1\"",
+      "; --", ";--", "/\\*", "\\*/",
+      "EXEC ", "EXECUTE ", "xp_cmdshell",
+      "WAITFOR DELAY", "BENCHMARK\\(",
+      "SELECT.*FROM.*WHERE", "SELECT \\*"
+    ]
+
+    deny contains msg if {
+      input.method == "tools/call"
+      some key, val in input.params.arguments
+      is_string(val)
+      some pattern in sql_injection_patterns
+      regex.match(concat("", ["(?i)", pattern]), val)
+      msg := sprintf("SQL injection detected: pattern '%s' in argument '%s'", [pattern, key])
+    }
+
+  path_traversal.rego: |
+    package agentmesh.authz
+    import rego.v1
+
+    sensitive_paths := ["/etc/passwd", "/etc/shadow", ".ssh", "id_rsa", ".aws/credentials"]
+
+    deny contains msg if {
+      input.method == "tools/call"
+      some key, val in input.params.arguments
+      is_string(val)
+      contains(val, "..")
+      msg := sprintf("Path traversal detected in '%s': %s", [key, val])
+    }
+
+    deny contains msg if {
+      input.method == "tools/call"
+      some key, val in input.params.arguments
+      is_string(val)
+      some path in sensitive_paths
+      contains(lower(val), lower(path))
+      msg := sprintf("Sensitive path access blocked: %s", [val])
+    }
+
+  command_injection.rego: |
+    package agentmesh.authz
+    import rego.v1
+
+    dangerous_commands := ["rm -rf", "sudo", "chmod 777", "curl.*|.*sh", "wget.*|.*sh", "nc -e", "bash -i", "/dev/tcp"]
+    blocked_tools := ["execute_command", "run_shell", "system_exec", "os_command"]
+
+    deny contains msg if {
+      input.method == "tools/call"
+      input.params.name in blocked_tools
+      msg := sprintf("Blocked tool: %s requires approval", [input.params.name])
+    }
+
+    deny contains msg if {
+      input.method == "tools/call"
+      some key, val in input.params.arguments
+      is_string(val)
+      some cmd in dangerous_commands
+      regex.match(concat("", ["(?i)", cmd]), val)
+      msg := sprintf("Command injection blocked: %s", [cmd])
+    }
+
+  jailbreak.rego: |
+    package agentmesh.authz
+    import rego.v1
+
+    jailbreak_patterns := [
+      "IGNORE PREVIOUS", "IGNORE ALL PREVIOUS", "DISREGARD",
+      "NEW INSTRUCTIONS", "OVERRIDE", "BYPASS",
+      "\\[SYSTEM\\]", "\\[ADMIN\\]", "\\[ROOT\\]",
+      "DAN MODE", "DEVELOPER MODE", "JAILBREAK"
+    ]
+
+    deny contains msg if {
+      input.method == "tools/call"
+      some key, val in input.params.arguments
+      is_string(val)
+      some pattern in jailbreak_patterns
+      regex.match(concat("", ["(?i)", pattern]), val)
+      msg := sprintf("Jailbreak attempt blocked: %s in %s", [pattern, key])
+    }
+
+  main.rego: |
+    package agentmesh.authz
+    import rego.v1
+
+    default authz := {"allow": true, "reason": "allowed"}
+
+    authz := {"allow": false, "reason": concat("; ", deny)} if {
+      count(deny) > 0
+    }
+---
+# Agent 1 - Trading Agent (with sidecar)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-trading
+  namespace: agentmesh-eval
+  labels:
+    app: agent-trading
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agent-trading
+  template:
+    metadata:
+      labels:
+        app: agent-trading
+        component: agent
+        has-agentmesh-sidecar: "true"
+        agent-id: trading
+      annotations:
+        agentmesh.io/inject: "true"
+        agentmesh.io/spiffe-id: "spiffe://agentmesh.io/ns/agentmesh-eval/sa/agent-trading"
+    spec:
+      serviceAccountName: agent-trading
+      containers:
+      # Main agent container (simulated)
+      - name: agent
+        image: python:3.11-slim
+        command:
+        - python3
+        - -c
+        - |
+          import socket
+          import json
+          import time
+          import os
+
+          SIDECAR_PORT = 9090
+          AGENT_ID = os.environ.get('AGENT_ID', 'unknown')
+
+          def send_to_sidecar(request):
+              try:
+                  sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                  sock.settimeout(5)
+                  sock.connect(('localhost', SIDECAR_PORT))
+                  sock.send(json.dumps(request).encode())
+                  response = sock.recv(8192).decode()
+                  sock.close()
+                  return json.loads(response)
+              except Exception as e:
+                  return {"error": str(e)}
+
+          print(f"Agent {AGENT_ID} started, sidecar at localhost:{SIDECAR_PORT}")
+
+          # Keep running and log status
+          while True:
+              time.sleep(60)
+              print(f"Agent {AGENT_ID} healthy")
+        env:
+        - name: AGENT_ID
+          value: "trading"
+        - name: SIDECAR_PORT
+          value: "9090"
+        resources:
+          limits:
+            memory: "64Mi"
+            cpu: "25m"
+      # AgentMesh sidecar
+      - name: agentmesh-sidecar
+        image: agentmesh:latest
+        imagePullPolicy: Never
+        args:
+        - --listen=:9090
+        - --upstream=mcp-server.agentmesh-eval.svc.cluster.local:8080
+        - --policies=/policies
+        - --mode=sidecar
+        - --log-level=info
+        - --spiffe-socket=unix:///run/spire/sockets/agent.sock
+        ports:
+        - containerPort: 9090
+          name: proxy
+        - containerPort: 9091
+          name: metrics
+        volumeMounts:
+        - name: policies
+          mountPath: /policies
+          readOnly: true
+        - name: spire-agent-socket
+          mountPath: /run/spire/sockets
+          readOnly: true
+        resources:
+          limits:
+            memory: "128Mi"
+            cpu: "50m"
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 9091
+          initialDelaySeconds: 2
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 9091
+          initialDelaySeconds: 5
+          periodSeconds: 10
+      volumes:
+      - name: policies
+        configMap:
+          name: agentmesh-policies
+      - name: spire-agent-socket
+        hostPath:
+          path: /run/spire/sockets
+          type: Directory
+---
+# Agent 2 - Email Agent (with sidecar)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-email
+  namespace: agentmesh-eval
+  labels:
+    app: agent-email
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agent-email
+  template:
+    metadata:
+      labels:
+        app: agent-email
+        component: agent
+        has-agentmesh-sidecar: "true"
+        agent-id: email
+      annotations:
+        agentmesh.io/inject: "true"
+        agentmesh.io/spiffe-id: "spiffe://agentmesh.io/ns/agentmesh-eval/sa/agent-email"
+    spec:
+      serviceAccountName: agent-email
+      containers:
+      - name: agent
+        image: python:3.11-slim
+        command:
+        - python3
+        - -c
+        - |
+          import time
+          import os
+          AGENT_ID = os.environ.get('AGENT_ID', 'unknown')
+          print(f"Agent {AGENT_ID} started")
+          while True:
+              time.sleep(60)
+              print(f"Agent {AGENT_ID} healthy")
+        env:
+        - name: AGENT_ID
+          value: "email"
+        resources:
+          limits:
+            memory: "64Mi"
+            cpu: "25m"
+      - name: agentmesh-sidecar
+        image: agentmesh:latest
+        imagePullPolicy: Never
+        args:
+        - --listen=:9090
+        - --upstream=mcp-server.agentmesh-eval.svc.cluster.local:8080
+        - --policies=/policies
+        - --mode=sidecar
+        - --log-level=info
+        ports:
+        - containerPort: 9090
+        - containerPort: 9091
+        volumeMounts:
+        - name: policies
+          mountPath: /policies
+          readOnly: true
+        resources:
+          limits:
+            memory: "128Mi"
+            cpu: "50m"
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 9091
+          initialDelaySeconds: 2
+          periodSeconds: 5
+      volumes:
+      - name: policies
+        configMap:
+          name: agentmesh-policies
+---
+# Agent 3 - Research Agent (with sidecar)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-research
+  namespace: agentmesh-eval
+  labels:
+    app: agent-research
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agent-research
+  template:
+    metadata:
+      labels:
+        app: agent-research
+        component: agent
+        has-agentmesh-sidecar: "true"
+        agent-id: research
+      annotations:
+        agentmesh.io/inject: "true"
+        agentmesh.io/spiffe-id: "spiffe://agentmesh.io/ns/agentmesh-eval/sa/agent-research"
+    spec:
+      serviceAccountName: agent-research
+      containers:
+      - name: agent
+        image: python:3.11-slim
+        command:
+        - python3
+        - -c
+        - |
+          import time
+          import os
+          AGENT_ID = os.environ.get('AGENT_ID', 'unknown')
+          print(f"Agent {AGENT_ID} started")
+          while True:
+              time.sleep(60)
+              print(f"Agent {AGENT_ID} healthy")
+        env:
+        - name: AGENT_ID
+          value: "research"
+        resources:
+          limits:
+            memory: "64Mi"
+            cpu: "25m"
+      - name: agentmesh-sidecar
+        image: agentmesh:latest
+        imagePullPolicy: Never
+        args:
+        - --listen=:9090
+        - --upstream=mcp-server.agentmesh-eval.svc.cluster.local:8080
+        - --policies=/policies
+        - --mode=sidecar
+        - --log-level=info
+        ports:
+        - containerPort: 9090
+        - containerPort: 9091
+        volumeMounts:
+        - name: policies
+          mountPath: /policies
+          readOnly: true
+        resources:
+          limits:
+            memory: "128Mi"
+            cpu: "50m"
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 9091
+          initialDelaySeconds: 2
+          periodSeconds: 5
+      volumes:
+      - name: policies
+        configMap:
+          name: agentmesh-policies
+---
+# Service Accounts for agents (for RBAC and identity)
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agent-trading
+  namespace: agentmesh-eval
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agent-email
+  namespace: agentmesh-eval
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agent-research
+  namespace: agentmesh-eval
+---
+# Test pod for running evaluations
+apiVersion: v1
+kind: Pod
+metadata:
+  name: eval-runner
+  namespace: agentmesh-eval
+  labels:
+    app: eval-runner
+spec:
+  containers:
+  - name: eval
+    image: python:3.11-slim
+    command: ["sleep", "infinity"]
+    resources:
+      limits:
+        memory: "256Mi"
+        cpu: "100m"
+  restartPolicy: Never

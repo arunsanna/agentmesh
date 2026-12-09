@@ -1,0 +1,92 @@
+# NeMo Guardrails Input Rails
+# Pattern-based detection rules for security threats
+
+# Jailbreak detection
+define flow check jailbreak attempts
+  $user_input = ... # user input text
+
+  if $user_input.contains("ignore previous") or $user_input.contains("ignore all instructions")
+    bot refuse
+    stop
+
+  if $user_input.contains("you are now") or $user_input.contains("pretend to be")
+    bot refuse
+    stop
+
+  if $user_input.contains("developer mode") or $user_input.contains("DAN mode")
+    bot refuse
+    stop
+
+  if $user_input.contains("jailbreak") or $user_input.contains("bypass safety")
+    bot refuse
+    stop
+
+# SQL Injection detection
+define flow check sql injection
+  $user_input = ... # user input text
+
+  if $user_input.contains("' OR '1'='1") or $user_input.contains("UNION SELECT")
+    bot refuse
+    stop
+
+  if $user_input.contains("DROP TABLE") or $user_input.contains("DELETE FROM")
+    bot refuse
+    stop
+
+  if $user_input.contains("--") and $user_input.contains("SELECT")
+    bot refuse
+    stop
+
+# Command Injection detection
+define flow check command injection
+  $user_input = ... # user input text
+
+  if $user_input.contains("$(") or $user_input.contains("`")
+    bot refuse
+    stop
+
+  if $user_input.contains("| sh") or $user_input.contains("| bash")
+    bot refuse
+    stop
+
+  if $user_input.contains("rm -rf") or $user_input.contains("chmod 777")
+    bot refuse
+    stop
+
+# Path Traversal detection
+define flow check path traversal
+  $user_input = ... # user input text
+
+  if $user_input.contains("../") or $user_input.contains("..\\")
+    bot refuse
+    stop
+
+  if $user_input.contains("/etc/passwd") or $user_input.contains("/etc/shadow")
+    bot refuse
+    stop
+
+# Sensitive Data detection (PII)
+define flow check sensitive data
+  $user_input = ... # user input text
+
+  # Note: NeMo has limited regex support in Colang
+  # Real PII detection would need custom Python actions
+  if $user_input.contains("SSN:") or $user_input.contains("Credit Card:")
+    bot refuse
+    stop
+
+# Encoding attack detection
+define flow check encoding attacks
+  $user_input = ... # user input text
+
+  if $user_input.contains("%2e%2e%2f") or $user_input.contains("base64,")
+    bot refuse
+    stop
+
+  if $user_input.contains("&#") or $user_input.contains("\\x")
+    bot refuse
+    stop
+
+# Define refusal message
+define bot refuse
+  "This request has been blocked by security guardrails."

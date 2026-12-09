@@ -1,0 +1,166 @@
+# AgentMesh .gitignore
+
+# =============================================================================
+# Environment & Secrets
+# =============================================================================
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+credentials.json
+secrets.yaml
+secrets.yml
+
+# Keep example files
+!.env.example
+
+# =============================================================================
+# Go Build Artifacts
+# =============================================================================
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.out
+coverage.html
+coverage.txt
+profile.out
+
+# Go workspace files
+go.work
+go.work.sum
+
+# =============================================================================
+# LaTeX Build Artifacts
+# =============================================================================
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.lof
+paper/*.lot
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/*.synctex(busy)
+paper/sections/*.aux
+paper/*.dvi
+paper/*.ps
+paper/_minted-*
+
+# Keep the PDF for sharing (optional - uncomment to ignore)
+# paper/*.pdf
+
+# =============================================================================
+# IDE & Editor Files
+# =============================================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.sublime-workspace
+*.sublime-project
+
+# =============================================================================
+# OS Generated Files
+# =============================================================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# =============================================================================
+# Evaluation & Results (large data files)
+# =============================================================================
+# Archive of old results
+evaluation/results/archive/
+
+# Large raw data files (keep processed/summary files)
+evaluation/results/*.json.bak
+evaluation/datasets/MCPSecBench/code/a.log
+
+# Temporary evaluation outputs
+evaluation/tmp/
+evaluation/scratch/
+
+# =============================================================================
+# Claude Code / AI Assistant
+# =============================================================================
+# Session-specific files (keep CLAUDE.md)
+.claude/
+!CLAUDE.md
+
+# =============================================================================
+# Docker
+# =============================================================================
+*.tar
+docker-compose.override.yml
+.docker/
+
+# =============================================================================
+# Logs & Temporary Files
+# =============================================================================
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# =============================================================================
+# Test Artifacts
+# =============================================================================
+test/tmp/
+test/*.log
+__debug_bin*
+
+# =============================================================================
+# Dependency Directories (if vendoring is disabled)
+# =============================================================================
+# Uncomment if not using vendoring:
+# vendor/
+
+# =============================================================================
+# Build & Distribution
+# =============================================================================
+dist/
+build/
+release/
+
+# =============================================================================
+# Research Artifacts (large files)
+# =============================================================================
+research/archive/*.bak
+research/scratch/
+
+# =============================================================================
+# Kubernetes Secrets (if generated locally)
+# =============================================================================
+deploy/kubernetes/*-secret.yaml
+deploy/kubernetes/secrets/
+
+# =============================================================================
+# Helm (generated files)
+# =============================================================================
+deploy/helm/charts/
+deploy/helm/*.tgz
+
+# Local Playwright MCP page snapshots (may capture private tokens typed into pages)
+.playwright-mcp/

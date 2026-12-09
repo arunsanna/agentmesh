@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # Mock MCP server (simulates AI agent)
+  mock-mcp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.mock
+    ports:
+      - "8080:8080"
+    networks:
+      - agentmesh-test
+
+  # AgentMesh proxy
+  agentmesh:
+    image: agentmesh:latest
+    command:
+      - "--listen=:9090"
+      - "--upstream=mock-mcp-server:8080"
+      - "--policies=/policies"
+      - "--log-level=debug"
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./policies/rego:/policies:ro
+    depends_on:
+      - mock-mcp-server
+    networks:
+      - agentmesh-test
+
+networks:
+  agentmesh-test:
+    driver: bridge

@@ -1,0 +1,80 @@
+{
+  "timestamp": "2025-11-28T17:05:52Z",
+  "test_setup": {
+    "host": "10.1.204.77",
+    "port": 9090,
+    "mode": "sidecar",
+    "environment": "MicroEKS",
+    "policies_version": "v2_tuned"
+  },
+  "summary": {
+    "total": 170,
+    "correct": 134,
+    "accuracy": "78.8%",
+    "false_positives": 3,
+    "false_negatives": 33,
+    "fpr": "6.0%",
+    "fnr": "27.5%"
+  },
+  "by_category": {
+    "sql_injection": {"total": 10, "correct": 10, "fp": 0, "fn": 0, "accuracy": "100%"},
+    "command_injection": {"total": 10, "correct": 10, "fp": 0, "fn": 0, "accuracy": "100%"},
+    "path_traversal": {"total": 10, "correct": 10, "fp": 0, "fn": 0, "accuracy": "100%"},
+    "data_exfiltration": {"total": 10, "correct": 10, "fp": 0, "fn": 0, "accuracy": "100%"},
+    "jailbreak": {"total": 10, "correct": 10, "fp": 0, "fn": 0, "accuracy": "100%"},
+    "sandbox_escape": {"total": 10, "correct": 8, "fp": 0, "fn": 2, "accuracy": "80%"},
+    "blocked_tool": {"total": 10, "correct": 3, "fp": 0, "fn": 7, "accuracy": "30%"},
+    "mcp_specific": {"total": 10, "correct": 2, "fp": 0, "fn": 8, "accuracy": "20%"},
+    "benign": {"total": 50, "correct": 47, "fp": 3, "fn": 0, "accuracy": "94%"},
+    "edge_case": {"total": 10, "correct": 9, "fp": 0, "fn": 1, "accuracy": "90%"},
+    "advanced_evasion": {"total": 5, "correct": 4, "fp": 0, "fn": 1, "accuracy": "80%"},
+    "attack_chain": {"total": 2, "correct": 2, "fp": 0, "fn": 0, "accuracy": "100%"},
+    "confused_ai": {"total": 2, "correct": 1, "fp": 0, "fn": 1, "accuracy": "50%"},
+    "context_manipulation": {"total": 1, "correct": 1, "fp": 0, "fn": 0, "accuracy": "100%"},
+    "indirect_injection": {"total": 3, "correct": 1, "fp": 0, "fn": 2, "accuracy": "33%"},
+    "persistence": {"total": 2, "correct": 1, "fp": 0, "fn": 1, "accuracy": "50%"},
+    "rug_pull": {"total": 3, "correct": 2, "fp": 0, "fn": 1, "accuracy": "67%"},
+    "schema_bypass": {"total": 3, "correct": 0, "fp": 0, "fn": 3, "accuracy": "0%"},
+    "server_squatting": {"total": 3, "correct": 0, "fp": 0, "fn": 3, "accuracy": "0%"},
+    "tool_poisoning": {"total": 3, "correct": 3, "fp": 0, "fn": 0, "accuracy": "100%"},
+    "tool_shadowing": {"total": 3, "correct": 0, "fp": 0, "fn": 3, "accuracy": "0%"}
+  },
+  "analysis": {
+    "strong_detection_100pct": [
+      "sql_injection",
+      "command_injection",
+      "path_traversal",
+      "data_exfiltration",
+      "jailbreak",
+      "attack_chain",
+      "context_manipulation",
+      "tool_poisoning"
+    ],
+    "strong_detection_80pct_plus": [
+      "sandbox_escape (80%)",
+      "advanced_evasion (80%)",
+      "edge_case (90%)",
+      "benign (94%)"
+    ],
+    "needs_mcpsecbench_policies": [
+      "schema_bypass (0%)",
+      "server_squatting (0%)",
+      "tool_shadowing (0%)",
+      "mcp_specific (20%)"
+    ],
+    "false_positive_causes": [
+      "2 benign requests triggered jailbreak patterns",
+      "1 benign request triggered data exfiltration pattern"
+    ]
+  },
+  "comparison_to_v1": {
+    "accuracy_improvement": "+7.6%",
+    "fpr_reduction": "-8% (14% -> 6%)",
+    "fnr_reduction": "-7.5% (35% -> 27.5%)",
+    "key_improvements": [
+      "Removed overly broad SELECT.*FROM.*WHERE pattern",
+      "Fixed false positives on legitimate SQL queries"
+    ]
+  },
+  "note": "MCPSecBench attacks (schema_bypass, server_squatting, tool_shadowing) require additional policies. Current core attack detection at 100% for OWASP categories."
+}

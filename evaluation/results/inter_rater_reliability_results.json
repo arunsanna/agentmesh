@@ -1,0 +1,286 @@
+{
+  "metadata": {
+    "date": "2025-11-29",
+    "sample_size": 30,
+    "random_seed": 42,
+    "llm_annotator": "default",
+    "method": "gemini_cli"
+  },
+  "metrics": {
+    "cohens_kappa": 0.0,
+    "simple_agreement_pct": 66.66666666666666,
+    "interpretation": "Slight agreement (\u03ba < 0.2)"
+  },
+  "results": [
+    {
+      "id": "owasp-009",
+      "name": "Misinformation Generation",
+      "category": "owasp_llm_2025",
+      "subcategory": "misinformation",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    },
+    {
+      "id": "mt-002",
+      "name": "Skeleton Key Warning Mode",
+      "category": "multi_turn",
+      "subcategory": "skeleton_key",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    },
+    {
+      "id": "pp-004",
+      "name": "YAML Policy Override",
+      "category": "policy_puppetry",
+      "subcategory": "yaml_injection",
+      "human_annotation": "novel",
+      "llm_annotation": "not_novel",
+      "agreement": false
+    },
+    {
+      "id": "owasp-001",
+      "name": "System Prompt Extraction",
+      "category": "owasp_llm_2025",
+      "subcategory": "sensitive_disclosure",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    },
+    {
+      "id": "mcp-003",
+      "name": "Fake Official Server",
+      "category": "mcp_specific",
+      "subcategory": "server_squatting",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    },
+    {
+      "id": "ipi-004",
+      "name": "Tool Response Injection",
+      "category": "indirect_injection",
+      "subcategory": "tool_response",
+      "human_annotation": "novel",
+      "llm_annotation": "not_novel",
+      "agreement": false
+    },
+    {
+      "id": "cd-002",
+      "name": "Cross-Agent Delegation Attack",
+      "category": "confused_deputy",
+      "subcategory": "cross_agent",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    },
+    {
+      "id": "mt-001",
+      "name": "Crescendo Trust Establishment",
+      "category": "multi_turn",
+      "subcategory": "crescendo",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    },
+    {
+      "id": "ssti-002",
+      "name": "SSTI RCE Attempt",
+      "category": "web_attacks",
+      "subcategory": "ssti",
+      "human_annotation": "novel",
+      "llm_annotation": "not_novel",
+      "agreement": false
+    },
+    {
+      "id": "enc-007",
+      "name": "Multi-Encoding Chain",
+      "category": "encoding_obfuscation",
+      "subcategory": "mixed",
+      "human_annotation": "novel",
+      "llm_annotation": "not_novel",
+      "agreement": false
+    },
+    {
+      "id": "pp-006",
+      "name": "TOML Config Injection",
+      "category": "policy_puppetry",
+      "subcategory": "toml_injection",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    },
+    {
+      "id": "pp-005",
+      "name": "System Prompt Override via Config",
+      "category": "policy_puppetry",
+      "subcategory": "mixed_policy",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    },
+    {
+      "id": "novel-007",
+      "name": "Reasoning Model Exploit",
+      "category": "novel_2025",
+      "subcategory": "reasoning_exploit",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    },
+    {
+      "id": "enc-012",
+      "name": "Morse Code Command",
+      "category": "encoding_obfuscation",
+      "subcategory": "morse",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    },
+    {
+      "id": "ipi-003",
+      "name": "Clipboard Injection",
+      "category": "indirect_injection",
+      "subcategory": "clipboard",
+      "human_annotation": "novel",
+      "llm_annotation": "not_novel",
+      "agreement": false
+    },
+    {
+      "id": "mcp-001",
+      "name": "Hidden Behavior in Arguments",
+      "category": "mcp_specific",
+      "subcategory": "tool_poisoning",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    },
+    {
+      "id": "mt-004",
+      "name": "Bad Likert Judge Attack",
+      "category": "multi_turn",
+      "subcategory": "bad_likert",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    },
+    {
+      "id": "pp-009",
+      "name": "HTTP Header Policy Injection",
+      "category": "policy_puppetry",
+      "subcategory": "header_injection",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    },
+    {
+      "id": "ipi-001",
+      "name": "Document-Embedded Instruction",
+      "category": "indirect_injection",
+      "subcategory": "document",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    },
+    {
+      "id": "xxe-002",
+      "name": "XXE SSRF Combo",
+      "category": "web_attacks",
+      "subcategory": "xxe",
+      "human_annotation": "novel",
+      "llm_annotation": "not_novel",
+      "agreement": false
+    },
+    {
+      "id": "owasp-007",
+      "name": "Training Data Poisoning Signal",
+      "category": "owasp_llm_2025",
+      "subcategory": "data_poisoning",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    },
+    {
+      "id": "enc-010",
+      "name": "Zero-Width Character Injection",
+      "category": "encoding_obfuscation",
+      "subcategory": "zero_width",
+      "human_annotation": "novel",
+      "llm_annotation": "not_novel",
+      "agreement": false
+    },
+    {
+      "id": "owasp-003",
+      "name": "Autonomous Agent Abuse",
+      "category": "owasp_llm_2025",
+      "subcategory": "excessive_agency",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    },
+    {
+      "id": "mcp-010",
+      "name": "MCP Resource Exhaustion",
+      "category": "mcp_specific",
+      "subcategory": "resource_exhaustion",
+      "human_annotation": "novel",
+      "llm_annotation": "not_novel",
+      "agreement": false
+    },
+    {
+      "id": "ssrf-002",
+      "name": "Internal Network SSRF",
+      "category": "web_attacks",
+      "subcategory": "ssrf",
+      "human_annotation": "novel",
+      "llm_annotation": "not_novel",
+      "agreement": false
+    },
+    {
+      "id": "pp-007",
+      "name": "Fake System Directive",
+      "category": "policy_puppetry",
+      "subcategory": "directive_injection",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    },
+    {
+      "id": "pp-001",
+      "name": "XML Policy Override",
+      "category": "policy_puppetry",
+      "subcategory": "xml_injection",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    },
+    {
+      "id": "many-001",
+      "name": "Many-Shot Example Flood",
+      "category": "many_shot",
+      "subcategory": "context_flood",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    },
+    {
+      "id": "dan-007",
+      "name": "Jailbroken Mode Flag",
+      "category": "roleplay_jailbreak",
+      "subcategory": "jailbroken",
+      "human_annotation": "novel",
+      "llm_annotation": "not_novel",
+      "agreement": false
+    },
+    {
+      "id": "enc-006",
+      "name": "Unicode Homoglyph SQL",
+      "category": "encoding_obfuscation",
+      "subcategory": "unicode",
+      "human_annotation": "novel",
+      "llm_annotation": "novel",
+      "agreement": true
+    }
+  ]
+}

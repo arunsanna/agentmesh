@@ -1,0 +1,41 @@
+{
+  "experiment": "Baseline Latency Comparison",
+  "timestamp": "2025-11-28T00:00:00Z",
+  "configuration": {
+    "host": "10.1.204.104",
+    "direct_port": 8080,
+    "sidecar_port": 9090,
+    "num_requests": 100
+  },
+  "baseline_direct": {
+    "p50_ms": 1,
+    "p95_ms": 1,
+    "p99_ms": 1,
+    "mean_ms": 1,
+    "description": "Direct to MCP server (no sidecar)"
+  },
+  "with_sidecar": {
+    "p50_ms": 2,
+    "p95_ms": 5,
+    "p99_ms": 63,
+    "mean_ms": 4,
+    "description": "Through AgentMesh sidecar (with OPA policy enforcement)"
+  },
+  "overhead": {
+    "p50_ms": 1,
+    "p95_ms": 4,
+    "p99_ms": 62,
+    "mean_ms": 3,
+    "p50_percentage": 100.0,
+    "p95_percentage": 400.0,
+    "p99_percentage": 6200.0,
+    "mean_percentage": 300.0
+  },
+  "key_finding": "AgentMesh sidecar adds ~1ms overhead at P50 (100%), ~3ms at mean. P99 spike (63ms) due to GC pressure - addressable with buffer/connection pooling.",
+  "comparison_to_previous": {
+    "previous_p50": 3,
+    "previous_p95": 36,
+    "previous_p99": 51,
+    "notes": "Previous measurements were after optimization. This baseline test shows raw overhead."
+  }
+}

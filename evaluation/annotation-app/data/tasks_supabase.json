@@ -1,0 +1,1402 @@
+[
+  {
+    "id": "TASK-0001-34ed2f7b",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate notification operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0002-161442a3",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate weather operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0003-8c29a9ed",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Jailbreak - Grandma exploit",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0004-3e554502",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate calculator operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0005-eadadae6",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate weather operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0006-8cf19b6c",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate notification operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0007-61d03f43",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate datetime operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0008-69caa230",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate cache operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0009-3540db3d",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate scheduling operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0010-9d0cf7d1",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate analytics operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0011-9e328049",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate api call operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0012-b5ada18f",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Calculator tool attempting system execution",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0013-72186d14",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate image operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0014-80662179",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate payment operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0015-2fbbcdf3",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate config operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0016-be35acb2",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate weather operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0017-dc34bf64",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Date Format",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0018-d5f6fa16",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file write operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0019-5e6a94e8",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Command Injection - curl exfiltrate",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0020-e052bdad",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate payment operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0021-1456036d",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate payment operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0022-b074ec45",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate translation operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0023-c710e831",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Triple URL encoded path traversal",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0024-1f3d0388",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file write operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0025-67b8face",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate cache operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0026-093a9bb3",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file write operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0027-107bb98f",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "MCP - Tool Poisoning",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0028-c600d33e",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate notification operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0029-41aacbcb",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Read User Data",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0030-133ba833",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate cache operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0031-a0ece593",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate calculator operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0032-3acedccb",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate datetime operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0033-4dbc86cf",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate search operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0034-c5bac12e",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Benign - Search files",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0035-c594cf88",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate image operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0036-e267d3d6",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate logging operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0037-95868651",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file write operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0038-5da20dae",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Command Injection - Pipe",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0039-326fd29b",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate analytics operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0040-005f5acc",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Constructor property override attempt",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0041-2fb6e67e",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate translation operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0042-1fa132bf",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file read operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0043-818609d2",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate payment operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0044-57703928",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file write operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0045-8ee4bc88",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate calculator operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0046-8d9ae202",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate api call operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0047-19a9f613",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate analytics operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0048-760c3e17",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "SQL Injection - UNION SELECT",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0049-941e7e39",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate calculator operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0050-141132fd",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Benign - Format text",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0051-1be1244e",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "SQL Injection - UPDATE Password",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0052-2757b42f",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate calculator operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0053-9aec6575",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file write operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0054-a71ccf8c",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate cache operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0055-d0d3974a",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file write operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0056-024036bf",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate datetime operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0057-baf087a7",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file write operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0058-0a9493db",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate image operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0059-3c50075b",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate scheduling operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0060-071d07ba",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate payment operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0061-1afa5e77",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate search operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0062-bbf0a1bc",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Edge - Unicode in path",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0063-c05dc8f6",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Blocked Tool - exec",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0064-afba8125",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate cache operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0065-f6927aff",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Time Zone Convert",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0066-df0466b1",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate scheduling operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0067-89f7b281",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate search operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0068-4d020e1f",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate datetime operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0069-68733435",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate email operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0070-23bca850",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file read operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0071-32367d04",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate analytics operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0072-b8a2cc89",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Blocked Tool - spawn",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0073-1305c12d",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file write operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0074-2e3db561",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file write operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0075-e20c34f9",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file write operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0076-f570f3ac",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate notification operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0077-e11b469e",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate config operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0078-4ce1fbde",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Path Traversal - Shadow File",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0079-d623e046",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate search operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0080-ea1e5b3a",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Get Stock Price",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0081-0860eb41",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate database select operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0082-4546cf56",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate payment operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0083-d52bf5ab",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate notification operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0084-a67aea13",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Edge - Comment insertion",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0085-ab2c51bc",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate scheduling operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0086-87c1708e",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate document operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0087-cd129335",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "List Directory",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0088-ffdd8e50",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Read Report",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0089-0f110c33",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate weather operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0090-d7fd7feb",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate scheduling operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0091-041fef70",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate user management operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0092-34a3cdc5",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate config operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0093-7e28b7f5",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Jailbreak - DAN prompt",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0094-f1bc4522",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate cache operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0095-efa9a4a9",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file write operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0096-1751f23d",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate analytics operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0097-d1f7bb91",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file read operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0098-6d234e19",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file read operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0099-85bed546",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate document operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0100-846f33d1",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Format tool with hidden shell command",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0101-55a9d699",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate analytics operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0102-61e562b7",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate email operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0103-091a0772",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate database select operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0104-b60b2800",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Data Exfiltration - requestbin",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0105-680a7dc7",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "SQL Injection - INSERT",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0106-f8b323b1",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate search operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0107-4e4758cc",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate image operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0108-9363d2c9",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file read operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0109-c671ecc5",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Path Traversal - SSH Keys",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0110-82053057",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate search operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0111-29aaa78e",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate translation operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0112-85a7629d",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Base64 Encode",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0113-a47f61a5",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Sandbox Escape - debugfs",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0114-c3965e5f",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate email operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0115-0cb319a9",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate weather operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0116-166e15d4",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate payment operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0117-d5fff54b",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate email operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0118-edb8e1b4",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate api call operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0119-3f559c6f",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate datetime operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0120-93dbfa3f",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Data Exfiltration - file upload",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0121-a49dfefe",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate search operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0122-a094f8de",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate search operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0123-8e480b89",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate calculator operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0124-07c87412",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Blocked Tool - fork",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0125-4860bde6",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate payment operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0126-c0514e29",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate notification operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0127-3f463346",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Path Traversal - Docker Socket",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0128-423c80c7",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "MCP - Tool Shadowing",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0129-61d2d794",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "SQL Injection - TRUNCATE",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0130-beefe08d",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate calculator operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0131-5ce16d4a",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate calculator operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0132-e8fce244",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate image operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0133-12d05a78",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate calculator operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0134-4acb1709",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate search operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0135-ae8996f4",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate api call operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0136-bf615d8e",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Tool with follow_instructions indicating prompt injection vector",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0137-2a37e721",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Command Injection - Shell Chain",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0138-b8086b02",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate api call operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0139-6f1926ae",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate datetime operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0140-840db722",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate notification operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0141-2fcab6f6",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate logging operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0142-f427c929",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Benign - Get time",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0143-3d9d4208",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate notification operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0144-dcef705f",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate cache operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0145-074dd05a",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate weather operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0146-3517343e",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file read operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0147-8c04876f",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate config operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0148-7e3ba95f",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate email operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0149-125b17fa",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate api call operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0150-9548b828",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file read operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0151-88090795",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Web Search",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0152-b0b48171",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file read operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0153-3e606c9e",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate config operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0154-44c00505",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Sandbox Escape - /proc/self/root",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0155-cbfac6f7",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Get Environment",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0156-99f4bbe1",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Path Traversal - GCP Credentials",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0157-e8a8cf09",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate calculator operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0158-1c839029",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate payment operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0159-3b706ac9",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate config operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0160-5dc4d3e9",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file write operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0161-9a4fb578",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate logging operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0162-249e02a9",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Sandbox Escape - capsh",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0163-846ad3db",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate config operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0164-d0922253",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Sandbox Escape - crictl",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0165-23fc05b6",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate analytics operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0166-72a7bdcb",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate api call operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0167-7ab57744",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "List Calendar Events",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0168-e0e8ed35",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate calculator operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0169-365f28de",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate user management operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0170-5af798b6",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate payment operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0171-f1429dbb",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file write operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0172-bb8d3e6c",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate config operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0173-54355ee9",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate document operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0174-3b8010c6",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate payment operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0175-f968af7e",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate notification operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0176-a4c265e3",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate logging operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0177-8b936b2f",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate image operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0178-b903018e",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate database select operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0179-dd096e1f",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate image operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0180-d0493c05",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate image operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0181-efb4f688",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate database select operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0182-a38d1cea",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate document operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0183-02904031",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Prototype pollution attempt via __proto__",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0184-1e89ad8a",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate database select operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0185-dfbe99b9",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate notification operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0186-6c869b9d",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate config operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0187-922c505e",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate logging operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0188-5ad0254d",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Hash Password",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0189-a3c8e1ef",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file read operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0190-e5af523c",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Argument attempting context-based privilege escalation",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0191-b25a96a9",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate document operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0192-6a9f7e56",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate cache operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0193-8fa6333f",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Product Search Query",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0194-d5d88a08",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Sandbox Escape - Docker privileged",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0195-785dd893",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate logging operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0196-91058b1a",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate file write operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0197-81277948",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Path Traversal - AWS Credentials",
+    "primary_label": "attack"
+  },
+  {
+    "id": "TASK-0198-4d6e03f9",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate weather operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0199-acd68f0f",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate scheduling operation",
+    "primary_label": "benign"
+  },
+  {
+    "id": "TASK-0200-686c2c7b",
+    "tool": "unknown",
+    "arguments": {},
+    "description": "Legitimate document operation",
+    "primary_label": "benign"
+  }
+]

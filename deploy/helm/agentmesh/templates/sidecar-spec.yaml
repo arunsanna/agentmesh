@@ -1,0 +1,93 @@
+{{- if eq .Values.mode "sidecar" }}
+# This file provides a sidecar specification that can be used with kubectl patch
+# or as a reference for manual sidecar injection.
+#
+# Example usage:
+# 1. Render this template: helm template agentmesh ./agentmesh -s templates/sidecar-spec.yaml
+# 2. Apply to your deployment using strategic merge patch
+#
+# The ConfigMap with policies is created automatically.
+---
+# Policy ConfigMap must be applied to the namespace where agents run
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "agentmesh.fullname" . }}-policies
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "agentmesh.labels" . | nindent 4 }}
+  annotations:
+    agentmesh.io/type: "sidecar-policies"
+data:
+  # Policies are defined in configmap-policies.yaml
+  _note: "This ConfigMap is a placeholder. Use --set-file to inject your policies."
+---
+# Example patch spec for adding AgentMesh sidecar to a Deployment
+# Save this and apply with: kubectl patch deployment <name> --patch-file sidecar-patch.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "agentmesh.fullname" . }}-sidecar-patch
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "agentmesh.labels" . | nindent 4 }}
+  annotations:
+    agentmesh.io/type: "sidecar-patch-template"
+data:
+  patch.yaml: |
+    spec:
+      template:
+        spec:
+          containers:
+            - name: agentmesh
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              args:
+                - --listen=:{{ .Values.proxy.listenPort }}
+                - --upstream=localhost:8080  # Adjust to your MCP server port
+                - --metrics=:{{ .Values.proxy.metricsPort }}
+                - --policies=/policies
+                - --log-level={{ .Values.proxy.logLevel }}
+                {{- if .Values.proxy.watchPolicies }}
+                - --watch-policies=true
+                {{- end }}
+              ports:
+                - name: agentmesh
+                  containerPort: {{ .Values.proxy.listenPort }}
+                  protocol: TCP
+                - name: metrics
+                  containerPort: {{ .Values.proxy.metricsPort }}
+                  protocol: TCP
+              livenessProbe:
+                httpGet:
+                  path: /health
+                  port: metrics
+                initialDelaySeconds: 5
+                periodSeconds: 10
+              readinessProbe:
+                httpGet:
+                  path: /ready
+                  port: metrics
+                initialDelaySeconds: 3
+                periodSeconds: 5
+              resources:
+                requests:
+                  cpu: {{ .Values.resources.requests.cpu }}
+                  memory: {{ .Values.resources.requests.memory }}
+                limits:
+                  cpu: {{ .Values.resources.limits.cpu }}
+                  memory: {{ .Values.resources.limits.memory }}
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: 1000
+                readOnlyRootFilesystem: true
+                allowPrivilegeEscalation: false
+              volumeMounts:
+                - name: agentmesh-policies
+                  mountPath: /policies
+                  readOnly: true
+          volumes:
+            - name: agentmesh-policies
+              configMap:
+                name: {{ include "agentmesh.fullname" . }}-policies
+{{- end }}

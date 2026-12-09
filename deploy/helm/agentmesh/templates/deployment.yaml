@@ -1,0 +1,93 @@
+{{- if eq .Values.mode "standalone" }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "agentmesh.fullname" . }}
+  labels:
+    {{- include "agentmesh.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.standalone.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "agentmesh.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap-policies.yaml") . | sha256sum }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "agentmesh.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - --listen=:{{ .Values.proxy.listenPort }}
+            - --upstream={{ .Values.proxy.upstreamAddr }}
+            - --metrics=:{{ .Values.proxy.metricsPort }}
+            - --policies=/policies
+            - --log-level={{ .Values.proxy.logLevel }}
+            {{- if .Values.proxy.watchPolicies }}
+            - --watch-policies=true
+            {{- end }}
+            {{- if .Values.spiffe.enabled }}
+            - --spiffe-socket={{ .Values.spiffe.socketPath }}
+            {{- end }}
+          ports:
+            - name: proxy
+              containerPort: {{ .Values.proxy.listenPort }}
+              protocol: TCP
+            - name: metrics
+              containerPort: {{ .Values.proxy.metricsPort }}
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: metrics
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: metrics
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          volumeMounts:
+            - name: policies
+              mountPath: /policies
+              readOnly: true
+            {{- if .Values.spiffe.enabled }}
+            - name: spiffe-socket
+              mountPath: /run/spire/sockets
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: policies
+          configMap:
+            name: {{ include "agentmesh.policyConfigMapName" . }}
+        {{- if .Values.spiffe.enabled }}
+        - name: spiffe-socket
+          hostPath:
+            path: /run/spire/sockets
+            type: Directory
+        {{- end }}
+{{- end }}

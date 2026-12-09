@@ -1,0 +1,11 @@
+{
+  "timestamp": "20251130_214335",
+  "attack_tests": 34536,
+  "benign_tests": 411,
+  "detection_rate": 100.0,
+  "false_positive_rate": 100.0,
+  "attacks_blocked": 34536,
+  "attacks_missed": 0,
+  "benign_allowed": 0,
+  "benign_blocked": 411
+}

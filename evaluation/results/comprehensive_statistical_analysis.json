@@ -1,0 +1,50 @@
+{
+  "timestamp": "2025-11-28T22:37:04.100561",
+  "datasets": {
+    "benign": {
+      "path": "./datasets/expanded_benign_tests.json",
+      "total": 500,
+      "allowed": 489,
+      "blocked": 11
+    },
+    "attacks": {
+      "path": "./datasets/expanded_attack_tests.json",
+      "total": 300,
+      "blocked": 279,
+      "missed": 21
+    },
+    "combined_attacks": {
+      "path": "./datasets/combined_attack_tests.json",
+      "total": 319,
+      "blocked": 298,
+      "missed": 21
+    }
+  },
+  "metrics": {
+    "fpr": {
+      "value": 2.1999999999999997,
+      "ci_lower": 1.232788016714588,
+      "ci_upper": 3.896125514839773
+    },
+    "detection_rate": {
+      "value": 93.0,
+      "ci_lower": 89.53632441625534,
+      "ci_upper": 95.3763406039394
+    },
+    "fnr": {
+      "value": 7.000000000000001
+    },
+    "encoding_detection": {
+      "attacks_blocked": 13,
+      "attacks_total": 13,
+      "detection_rate": 100.0,
+      "benign_allowed": 2,
+      "benign_total": 2
+    },
+    "combined_detection_rate": {
+      "value": 93.41692789968651,
+      "ci_lower": 90.14627159998142,
+      "ci_upper": 95.65431915412213
+    }
+  }
+}

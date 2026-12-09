@@ -1,0 +1,149 @@
+---
+# AgentMesh Sidecar Deployment Example
+# This shows how to deploy AgentMesh as a sidecar alongside an AI agent container
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agentmesh-policies
+  namespace: default
+  labels:
+    app: agentmesh
+data:
+  sql_injection.rego: |
+    package agentmesh.authz
+    import rego.v1
+
+    # SQL injection patterns
+    sql_injection_patterns := [
+        `(?i)union\s+(all\s+)?select`,
+        `(?i)'\s*(or|and)\s+['"]?\d+['"]?\s*=\s*['"]?\d+`,
+        `(?i)(sleep|benchmark|waitfor\s+delay)`,
+        `;\s*(drop|delete|truncate|update|insert|alter)\s+`,
+    ]
+
+    contains_sql_injection(s) if {
+        some pattern in sql_injection_patterns
+        regex.match(pattern, s)
+    }
+
+    argument_has_sql_injection(args) if {
+        some key
+        val := args[key]
+        is_string(val)
+        contains_sql_injection(val)
+    }
+
+    deny contains msg if {
+        input.method == "tools/call"
+        args := input.tool.arguments
+        argument_has_sql_injection(args)
+        msg := sprintf("SQL injection detected in tool '%s'", [input.tool.name])
+    }
+
+    authz := {"allow": allow, "reason": reason, "audit": {}}
+    default allow := true
+    allow := false if { count(deny) > 0 }
+    reason := concat("; ", deny) if { count(deny) > 0 }
+    default reason := "allowed"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-agent-with-mesh
+  namespace: default
+  labels:
+    app: ai-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ai-agent
+  template:
+    metadata:
+      labels:
+        app: ai-agent
+      annotations:
+        agentmesh.io/enabled: "true"
+    spec:
+      containers:
+        # Main AI Agent Container
+        - name: agent
+          image: ai-agent:latest  # Replace with your agent image
+          ports:
+            - containerPort: 8080
+              name: mcp
+          env:
+            - name: MCP_SERVER_PORT
+              value: "8080"
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+
+        # AgentMesh Sidecar Container
+        - name: agentmesh
+          image: ghcr.io/arunsanna/agentmesh:latest  # Replace with actual image
+          args:
+            - "--listen=:9090"
+            - "--upstream=localhost:8080"
+            - "--policies=/policies"
+            - "--log-level=info"
+          ports:
+            - containerPort: 9090
+              name: proxy
+          volumeMounts:
+            - name: policies
+              mountPath: /policies
+              readOnly: true
+          env:
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: ""  # Set to enable tracing
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "100m"
+            limits:
+              memory: "128Mi"
+              cpu: "200m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 9090
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 9090
+            initialDelaySeconds: 3
+            periodSeconds: 5
+
+      volumes:
+        - name: policies
+          configMap:
+            name: agentmesh-policies
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-agent-mesh
+  namespace: default
+  labels:
+    app: ai-agent
+spec:
+  selector:
+    app: ai-agent
+  ports:
+    - name: proxy
+      port: 9090
+      targetPort: 9090
+    - name: mcp
+      port: 8080
+      targetPort: 8080
+  type: ClusterIP

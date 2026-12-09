@@ -1,0 +1,103 @@
+# Default values for AgentMesh Helm chart
+
+# Deployment mode: "sidecar" or "standalone"
+mode: sidecar
+
+# Image configuration
+image:
+  repository: agentmesh
+  tag: latest
+  pullPolicy: IfNotPresent
+
+# AgentMesh proxy configuration
+proxy:
+  # Port to listen on for MCP traffic
+  listenPort: 9090
+  # Upstream MCP server address (auto-configured in sidecar mode)
+  upstreamAddr: "localhost:8080"
+  # Port for metrics/health endpoints
+  metricsPort: 9091
+  # Enable policy hot-reload
+  watchPolicies: true
+  # Log level (debug, info, warn, error)
+  logLevel: info
+
+# Resource limits
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+
+# SPIFFE/SPIRE integration
+spiffe:
+  enabled: false
+  # Socket path for SPIFFE Workload API
+  socketPath: "unix:///run/spire/sockets/agent.sock"
+
+# Prometheus metrics
+metrics:
+  enabled: true
+  # Service monitor for Prometheus Operator
+  serviceMonitor:
+    enabled: false
+    namespace: ""
+    interval: 30s
+    labels: {}
+
+# Policy configuration
+policies:
+  # Built-in policies to enable
+  sqlInjection: true
+  pathTraversal: true
+  commandInjection: true
+  jailbreakDetection: true
+  toolAllowlist: true
+  # Custom policy ConfigMap name (optional)
+  customPoliciesConfigMap: ""
+
+# Security context
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+# Pod annotations
+podAnnotations: {}
+
+# Node selector
+nodeSelector: {}
+
+# Tolerations
+tolerations: []
+
+# Affinity rules
+affinity: {}
+
+# Sidecar injection (for automatic injection)
+sidecarInjection:
+  enabled: false
+  namespaceSelector:
+    matchLabels:
+      agentmesh-injection: enabled
+  podSelector:
+    matchLabels: {}
+
+# Standalone deployment (when mode=standalone)
+standalone:
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 9090
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    hosts: []
+    tls: []

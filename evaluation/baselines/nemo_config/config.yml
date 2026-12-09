@@ -1,0 +1,27 @@
+# NeMo Guardrails Configuration for AgentMesh Baseline
+# Real NeMo Guardrails configuration (not simulated)
+
+# Model configuration (optional - we'll use pattern-based rails only)
+models: []
+
+# Rails configuration
+rails:
+  # Input rails - check user inputs before processing
+  input:
+    flows:
+      - check jailbreak attempts
+      - check sql injection
+      - check command injection
+      - check path traversal
+      - check sensitive data
+      - check encoding attacks
+
+  # Output rails - check LLM responses (not used for this baseline)
+  output:
+    flows: []
+
+# Colang flows path
+colang_version: "2.0"
+
+# Rail definitions
+prompts: []

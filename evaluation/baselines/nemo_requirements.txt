@@ -1,0 +1,4 @@
+# NeMo Guardrails baseline requirements
+# Pinned versions for reproducibility (see REPRODUCIBILITY.md)
+nemoguardrails==0.9.0
+pyyaml==6.0

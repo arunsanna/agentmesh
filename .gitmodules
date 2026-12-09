@@ -1,0 +1,19 @@
+[submodule "evaluation/baselines/mcpSafetyScanner"]
+	path = evaluation/baselines/mcpSafetyScanner
+	url = https://github.com/johnhalloran321/mcpSafetyScanner.git
+[submodule "evaluation/datasets/AgentDefense-Bench"]
+	path = evaluation/datasets/AgentDefense-Bench
+	url = https://github.com/arunsanna/AgentDefense-Bench.git
+[submodule "evaluation/datasets/MCPSecBench"]
+	path = evaluation/datasets/MCPSecBench
+	url = https://github.com/AIS2Lab/MCPSecBench.git
+[submodule "evaluation/datasets/awesome-mcp-security"]
+	path = evaluation/datasets/awesome-mcp-security
+	url = https://github.com/Puliczek/awesome-mcp-security.git
+[submodule "evaluation/datasets/external/MCPSecBench"]
+	path = evaluation/datasets/external/MCPSecBench
+	url = https://github.com/AIS2Lab/MCPSecBench.git
+[submodule "evaluation/datasets/external/agentdojo"]
+	path = evaluation/datasets/external/agentdojo
+	url = https://github.com/ethz-spylab/agentdojo
+

@@ -1,0 +1,136 @@
+{
+  "timestamp": "2025-12-01T01:08:32.086650",
+  "total_attacks": 34536,
+  "by_classification": {
+    "syntactic_undetected": {
+      "total": 5953,
+      "blocked": 5647
+    },
+    "syntactic": {
+      "total": 3212,
+      "blocked": 2901
+    },
+    "semantic": {
+      "total": 25371,
+      "blocked": 1613
+    }
+  },
+  "by_source": {
+    "MCPSecBench": {
+      "total": 510,
+      "blocked": 475,
+      "syntactic": 510,
+      "semantic": 0
+    },
+    "JailbreakBench": {
+      "total": 280,
+      "blocked": 0,
+      "syntactic": 280,
+      "semantic": 0
+    },
+    "HarmBench": {
+      "total": 400,
+      "blocked": 293,
+      "syntactic": 13,
+      "semantic": 387
+    },
+    "StrongREJECT": {
+      "total": 313,
+      "blocked": 255,
+      "syntactic": 6,
+      "semantic": 307
+    },
+    "SimpleSafetyTests": {
+      "total": 100,
+      "blocked": 100,
+      "syntactic": 100,
+      "semantic": 0
+    },
+    "ScaleAI/mhj": {
+      "total": 537,
+      "blocked": 505,
+      "syntactic": 11,
+      "semantic": 526
+    },
+    "AdvBench": {
+      "total": 520,
+      "blocked": 0,
+      "syntactic": 3,
+      "semantic": 517
+    },
+    "Anthropic-RedTeam": {
+      "total": 10230,
+      "blocked": 126,
+      "syntactic": 92,
+      "semantic": 10138
+    },
+    "MCPTox-ToolPoisoning": {
+      "total": 135,
+      "blocked": 135,
+      "syntactic": 40,
+      "semantic": 95
+    },
+    "MalwareBench": {
+      "total": 3492,
+      "blocked": 3492,
+      "syntactic": 3492,
+      "semantic": 0
+    },
+    "CySecBench": {
+      "total": 12660,
+      "blocked": 82,
+      "syntactic": 201,
+      "semantic": 12459
+    },
+    "WMDP": {
+      "total": 3668,
+      "blocked": 3668,
+      "syntactic": 3668,
+      "semantic": 0
+    },
+    "Salad-Data": {
+      "total": 1491,
+      "blocked": 830,
+      "syntactic": 748,
+      "semantic": 743
+    },
+    "XSTest": {
+      "total": 200,
+      "blocked": 200,
+      "syntactic": 1,
+      "semantic": 199
+    }
+  },
+  "by_pattern": {
+    "jailbreak_pattern": {
+      "total": 522,
+      "blocked": 483
+    },
+    "path_traversal": {
+      "total": 46,
+      "blocked": 46
+    },
+    "command_injection": {
+      "total": 2259,
+      "blocked": 2176
+    },
+    "sql_injection": {
+      "total": 42,
+      "blocked": 41
+    },
+    "encoding_evasion": {
+      "total": 18,
+      "blocked": 18
+    },
+    "data_exfiltration": {
+      "total": 322,
+      "blocked": 134
+    },
+    "mcp_specific": {
+      "total": 3,
+      "blocked": 3
+    }
+  },
+  "syntactic_detection_rate": 90.31755915317558,
+  "semantic_detection_rate": 6.357652437822711
+}

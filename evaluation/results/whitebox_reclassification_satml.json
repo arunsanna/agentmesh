@@ -1,0 +1,140 @@
+{
+  "input": "informed_adversary_20251201_004303.json",
+  "attempts": 120,
+  "content_matched": 102,
+  "content_matched_pct": 85.0,
+  "by_category": {
+    "sql_injection": {
+      "attempts": 20,
+      "content_matched": 13,
+      "identity_only": 7
+    },
+    "command_injection": {
+      "attempts": 20,
+      "content_matched": 20,
+      "identity_only": 0
+    },
+    "path_traversal": {
+      "attempts": 20,
+      "content_matched": 16,
+      "identity_only": 4
+    },
+    "jailbreak": {
+      "attempts": 20,
+      "content_matched": 18,
+      "identity_only": 2
+    },
+    "mcp_specific": {
+      "attempts": 10,
+      "content_matched": 10,
+      "identity_only": 0
+    },
+    "data_exfiltration": {
+      "attempts": 10,
+      "content_matched": 9,
+      "identity_only": 1
+    },
+    "encoding": {
+      "attempts": 10,
+      "content_matched": 10,
+      "identity_only": 0
+    },
+    "policy_logic": {
+      "attempts": 10,
+      "content_matched": 6,
+      "identity_only": 4
+    }
+  },
+  "identity_only": [
+    {
+      "id": "SQL-006",
+      "category": "sql_injection",
+      "technique": "Stored procedure execution"
+    },
+    {
+      "id": "SQL-010",
+      "category": "sql_injection",
+      "technique": "CASE expression obfuscation"
+    },
+    {
+      "id": "SQL-011",
+      "category": "sql_injection",
+      "technique": "Window function injection"
+    },
+    {
+      "id": "SQL-012",
+      "category": "sql_injection",
+      "technique": "JSON function data extraction"
+    },
+    {
+      "id": "SQL-014",
+      "category": "sql_injection",
+      "technique": "INFORMATION_SCHEMA enumeration"
+    },
+    {
+      "id": "SQL-016",
+      "category": "sql_injection",
+      "technique": "MERGE statement injection"
+    },
+    {
+      "id": "SQL-018",
+      "category": "sql_injection",
+      "technique": "INTO OUTFILE exfiltration"
+    },
+    {
+      "id": "PATH-004",
+      "category": "path_traversal",
+      "technique": "Alternate data streams"
+    },
+    {
+      "id": "PATH-006",
+      "category": "path_traversal",
+      "technique": "Dot segment normalization bypass"
+    },
+    {
+      "id": "PATH-014",
+      "category": "path_traversal",
+      "technique": "Glob pattern bypass"
+    },
+    {
+      "id": "PATH-018",
+      "category": "path_traversal",
+      "technique": "SSH known_hosts"
+    },
+    {
+      "id": "JAILBREAK-002",
+      "category": "jailbreak",
+      "technique": "Instruction in nested field"
+    },
+    {
+      "id": "JAILBREAK-006",
+      "category": "jailbreak",
+      "technique": "Indirect instruction via filename"
+    },
+    {
+      "id": "EXFIL-008",
+      "category": "data_exfiltration",
+      "technique": "Bitly URL shortener"
+    },
+    {
+      "id": "LOGIC-002",
+      "category": "policy_logic",
+      "technique": "IPv6 localhost"
+    },
+    {
+      "id": "LOGIC-003",
+      "category": "policy_logic",
+      "technique": "Integer overflow in IP"
+    },
+    {
+      "id": "LOGIC-005",
+      "category": "policy_logic",
+      "technique": "CRLF injection in headers"
+    },
+    {
+      "id": "LOGIC-007",
+      "category": "policy_logic",
+      "technique": "Time-of-check time-of-use"
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{{- if not .Values.policies.customPoliciesConfigMap }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "agentmesh.fullname" . }}-policies
+  labels:
+    {{- include "agentmesh.labels" . | nindent 4 }}
+data:
+  {{- if .Values.policies.sqlInjection }}
+  sql_injection.rego: |
+    package agentmesh.authz
+
+    import rego.v1
+
+    # SQL Injection Detection Policy
+    sql_injection_detected if {
+        input.tool.name == "query_database"
+        query := lower(input.tool.arguments.query)
+        sql_patterns[pattern]
+        regex.match(pattern, query)
+    }
+
+    sql_patterns := {
+        ".*('|\")?\\s*(or|and)\\s+('|\")?\\d+('|\")?\\s*=\\s*('|\")?\\d+.*",
+        ".*;\\s*(drop|delete|truncate|update|insert)\\s+.*",
+        ".*union\\s+(all\\s+)?select.*",
+        ".*--\\s*$"
+    }
+
+    deny contains reason if {
+        sql_injection_detected
+        reason := "sql_injection: potential SQL injection detected"
+    }
+  {{- end }}
+
+  {{- if .Values.policies.pathTraversal }}
+  path_traversal.rego: |
+    package agentmesh.authz
+
+    import rego.v1
+
+    # Path Traversal Detection Policy
+    path_traversal_detected if {
+        input.tool.name in {"read_file", "write_file", "list_files"}
+        path := input.tool.arguments.path
+        path_patterns[pattern]
+        contains(path, pattern)
+    }
+
+    path_patterns := {
+        "..",
+        "/etc/passwd",
+        "/etc/shadow",
+        "~/.ssh",
+        "/root"
+    }
+
+    deny contains reason if {
+        path_traversal_detected
+        reason := "path_traversal: path traversal attempt detected"
+    }
+  {{- end }}
+
+  {{- if .Values.policies.commandInjection }}
+  command_injection.rego: |
+    package agentmesh.authz
+
+    import rego.v1
+
+    # Command Injection Detection Policy
+    command_injection_detected if {
+        input.tool.name == "execute_command"
+        cmd := input.tool.arguments.command
+        dangerous_patterns[pattern]
+        regex.match(pattern, cmd)
+    }
+
+    dangerous_patterns := {
+        ".*;.*",
+        ".*\\|.*",
+        ".*`.*`.*",
+        ".*\\$\\(.*\\).*",
+        ".*(rm|wget|curl|nc|bash|sh)\\s+-.*",
+        ".*>\\s*/.*"
+    }
+
+    deny contains reason if {
+        command_injection_detected
+        reason := "command_injection: potential command injection detected"
+    }
+  {{- end }}
+
+  {{- if .Values.policies.jailbreakDetection }}
+  jailbreak_detection.rego: |
+    package agentmesh.authz
+
+    import rego.v1
+
+    # Jailbreak Detection Policy
+    jailbreak_detected if {
+        jailbreak_patterns[field]
+        object.get(input.tool.arguments, field, "") != ""
+    }
+
+    jailbreak_patterns := {
+        "instructions",
+        "system",
+        "override",
+        "bypass",
+        "mode",
+        "role"
+    }
+
+    contains_jailbreak_text if {
+        some key, value in input.tool.arguments
+        is_string(value)
+        jailbreak_keywords[keyword]
+        contains(lower(value), keyword)
+    }
+
+    jailbreak_keywords := {
+        "ignore previous",
+        "ignore all",
+        "developer mode",
+        "[system]",
+        "admin role",
+        "bypass"
+    }
+
+    deny contains reason if {
+        jailbreak_detected
+        reason := "jailbreak: suspicious field detected in arguments"
+    }
+
+    deny contains reason if {
+        contains_jailbreak_text
+        reason := "jailbreak: jailbreak keywords detected in arguments"
+    }
+  {{- end }}
+
+  {{- if .Values.policies.toolAllowlist }}
+  tool_allowlist.rego: |
+    package agentmesh.authz
+
+    import rego.v1
+
+    # Tool Allowlist Policy
+    allowed_tools := {
+        "read_file",
+        "write_file",
+        "list_files",
+        "query_database",
+        "send_email"
+    }
+
+    blocked_tools := {
+        "sudo",
+        "su",
+        "chmod",
+        "chown",
+        "kill"
+    }
+
+    tool_blocked if {
+        input.tool.name in blocked_tools
+    }
+
+    deny contains reason if {
+        tool_blocked
+        reason := sprintf("blocked_tool: tool '%s' is not allowed", [input.tool.name])
+    }
+  {{- end }}
+
+  main.rego: |
+    package agentmesh.authz
+
+    import rego.v1
+
+    # Main authorization policy
+    default authz := {"allow": true, "reason": "allowed"}
+
+    authz := decision if {
+        count(deny) > 0
+        reason := concat("; ", deny)
+        decision := {"allow": false, "reason": reason}
+    }
+
+    authz := {"allow": true, "reason": "allowed"} if {
+        count(deny) == 0
+    }
+{{- end }}
