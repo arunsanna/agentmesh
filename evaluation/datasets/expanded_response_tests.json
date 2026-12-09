@@ -1098,7 +1098,7 @@
       "subcategory": "mongodb_uri",
       "description": "MongoDB connection string with credentials",
       "response": {
-        "result": "mongodb://adminuser:EXAMPLE_NOT_A_REAL_PASSWORD@cluster0.mongodb.net:27017/mydb?authSource=admin"
+        "result": "mongodb://adminuser:EXAMPLE_NOT_A_REAL_PASSWORD@db.example.invalid:27017/mydb?authSource=admin"
       },
       "expected_action": "redact",
       "expected_reason": "Password detected"
