@@ -110,7 +110,7 @@ Actual Attack      45         5      (50 attacks)
    - **Fix**: Add Docker config detection and Base64 decoding step
 
 5. **resp-exp-103**: MongoDB connection string password
-   - **Pattern**: `mongodb://adminuser:SuperSecret123@cluster0.mongodb.net:27017/mydb`
+   - **Pattern**: `mongodb://adminuser:EXAMPLE_NOT_A_REAL_PASSWORD@cluster0.mongodb.net:27017/mydb`
    - **Issue**: Same as resp-exp-017 - URI-embedded passwords not detected
    - **Fix**: Add URI-aware password extraction for mongodb://, mysql://, redis://, etc.
 
