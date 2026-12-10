@@ -26,10 +26,12 @@ These tests catch policy wiring bugs by:
   - SQL injection → BLOCKED
   - Path traversal → BLOCKED
   - Command injection → BLOCKED
-  - Clean request → ALLOWED
+  - Clean request with no identity → BLOCKED (policy requires an identity)
+  - Clean request through a second proxy with a trusted identity → ALLOWED
   - Jailbreak attempt → BLOCKED
   - Tool poisoning → BLOCKED
   - Data exfiltration → BLOCKED
+- The trusted-identity case starts a second proxy with `--spiffe-socket` pointing at a socket that does not exist and `--registry test/smoke/registry-trusted.json`. After the SPIFFE fallback wait (about 10 seconds) the proxy uses the mock identity `spiffe://mock.local/mock/agent`, which the fixture trusts and allows `read_file`. The script retries the request until it is allowed or the wait budget runs out.
 - Static policy checks:
   - Identity field path (`input.identity.spiffe_id`)
   - Trust domain (`agentmesh.io`)
@@ -105,9 +107,8 @@ Both test suites exit with:
 
 ### Shell Tests
 ```bash
-# View logs
-cat /tmp/agentmesh.log
-cat /tmp/mock_server.log
+# On failure the script prints the proxy and mock server logs before it
+# removes its temp directory
 
 # Run with verbose output
 ./test/smoke/smoke_test.sh

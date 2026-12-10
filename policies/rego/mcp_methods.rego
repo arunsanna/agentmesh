@@ -6,17 +6,35 @@ package agentmesh.authz
 import rego.v1
 
 # Define known MCP methods
+# Standard MCP methods and notifications, in both directions. Anything outside
+# this set is denied as unknown.
 known_methods := {
-	"tools/call",
-	"tools/list",
-	"prompts/get",
-	"prompts/list",
-	"resources/read",
-	"resources/list",
-	"sampling/createMessage",
 	"initialize",
-	"initialized",
 	"ping",
+	"notifications/initialized",
+	"notifications/cancelled",
+	"notifications/progress",
+	"notifications/message",
+	"notifications/roots/list_changed",
+	"notifications/resources/updated",
+	"notifications/resources/list_changed",
+	"notifications/tools/list_changed",
+	"notifications/prompts/list_changed",
+	"roots/list",
+	"tools/list",
+	"tools/call",
+	"resources/list",
+	"resources/read",
+	"resources/templates/list",
+	"resources/subscribe",
+	"resources/unsubscribe",
+	"prompts/list",
+	"prompts/get",
+	"logging/setLevel",
+	"completion/complete",
+	"sampling/createMessage",
+	"elicitation/create",
+	"initialized",  # legacy name, kept so existing callers keep working
 	"response/inspect",  # Internal method for response validation
 }
 

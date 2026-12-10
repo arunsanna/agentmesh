@@ -20,7 +20,8 @@ Smoke tests automatically catch policy wiring bugs by testing the complete pipel
 - SQL injection → BLOCKED
 - Path traversal → BLOCKED
 - Command injection → BLOCKED
-- Clean request → ALLOWED (or BLOCKED if identity required)
+- Clean request with no identity → BLOCKED (policy requires an identity)
+- Clean request with a trusted identity → ALLOWED (second proxy, started with a missing SPIFFE socket so it falls back to the mock identity `spiffe://mock.local/mock/agent`, and with `test/smoke/registry-trusted.json` as its registry)
 - Jailbreak attempt → BLOCKED
 - Tool poisoning → BLOCKED
 - Data exfiltration → BLOCKED
@@ -285,15 +286,15 @@ Follow the pattern in `TestIdentityBasedAccess`:
 
 ### Tests fail with "connection refused"
 - Shell tests: Ensure `make build` and `make build-mock` succeeded
-- Check ports 9090 (AgentMesh) and 8080 (mock) are available
+- Check ports 9090 (AgentMesh), 9092 (AgentMesh with identity), 9093 (its metrics) and 8080 (mock) are available
 
 ### Tests fail with "field not found"
 - Identity field mismatch - check `input.identity.*` paths
 - Run static checks: `make smoke-test` (includes grep validation)
 
 ### All requests blocked unexpectedly
-- Policies may require identity for all requests
-- Update test expectations or add identity context
+- Policy denies a tools/call with no identity, so a request without one is expected to be BLOCKED
+- To expect ALLOWED, send it through the proxy that has a trusted identity
 
 ## References
 

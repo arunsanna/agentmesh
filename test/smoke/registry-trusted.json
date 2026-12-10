@@ -1,0 +1,13 @@
+{
+  "trusted_domain": "spiffe://mock.local/",
+  "default_agent_policy": {
+    "allowed_tools": [],
+    "blocked_tools": ["execute_command"]
+  },
+  "agents": {
+    "spiffe://mock.local/mock/agent": {
+      "allowed_tools": ["read_file"],
+      "blocked_tools": ["execute_command"]
+    }
+  }
+}

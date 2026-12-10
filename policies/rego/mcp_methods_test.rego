@@ -19,6 +19,29 @@ test_known_method_allowed if {
 	]) == 0
 }
 
+# === Test standard handshake methods and notifications ===
+
+not_unknown(method) if {
+	result := deny with input as {"method": method}
+	count([msg |
+		some msg in result
+		contains(msg, "Unknown MCP method")
+	]) == 0
+}
+
+test_notifications_initialized_not_unknown if not_unknown("notifications/initialized")
+
+test_notifications_cancelled_not_unknown if not_unknown("notifications/cancelled")
+
+test_notifications_progress_not_unknown if not_unknown("notifications/progress")
+
+test_roots_list_not_unknown if not_unknown("roots/list")
+
+test_made_up_method_is_unknown if {
+	some msg in deny with input as {"method": "notifications/made_up"}
+	contains(msg, "Unknown MCP method")
+}
+
 # === Test resources/read path traversal ===
 
 test_resources_read_path_traversal_blocked if {

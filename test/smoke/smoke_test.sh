@@ -13,19 +13,30 @@ NC='\033[0m' # No Color
 PASSED=0
 FAILED=0
 AGENTMESH_PID=""
+AGENTMESH_ID_PID=""
 MOCK_SERVER_PID=""
 AGENTMESH_PORT=9090
+AGENTMESH_ID_PORT=9092
+AGENTMESH_ID_METRICS_PORT=9093
 MOCK_PORT=8080
+# Wait budget for the identity fallback (the proxy waits about 10s for the
+# SPIFFE socket before it uses the mock identity)
+IDENTITY_WAIT_SECONDS=40
+WORK_DIR="$(mktemp -d)"
 
 cleanup() {
     echo ""
     echo "Cleaning up..."
+    if [ -n "$AGENTMESH_ID_PID" ]; then
+        kill $AGENTMESH_ID_PID 2>/dev/null || true
+    fi
     if [ -n "$AGENTMESH_PID" ]; then
         kill $AGENTMESH_PID 2>/dev/null || true
     fi
     if [ -n "$MOCK_SERVER_PID" ]; then
         kill $MOCK_SERVER_PID 2>/dev/null || true
     fi
+    rm -rf "$WORK_DIR"
 }
 
 trap cleanup EXIT
@@ -48,22 +59,23 @@ log_info() {
 build_binaries() {
     log_info "Building AgentMesh..."
     cd "$(dirname "$0")/../.."
-    go build -o agentmesh ./cmd/agentmesh
+    REGISTRY_FIXTURE="$(pwd)/test/smoke/registry-trusted.json"
+    go build -o "$WORK_DIR/agentmesh" ./cmd/agentmesh
 
     log_info "Building mock MCP server..."
-    go build -o mock_server ./cmd/mock-mcp-server
+    go build -o "$WORK_DIR/mock_server" ./cmd/mock-mcp-server
 }
 
 # Start mock MCP server
 start_mock_server() {
     log_info "Starting mock MCP server on port $MOCK_PORT..."
-    ./mock_server $MOCK_PORT > /tmp/mock_server.log 2>&1 &
+    "$WORK_DIR/mock_server" $MOCK_PORT > "$WORK_DIR/mock_server.log" 2>&1 &
     MOCK_SERVER_PID=$!
     sleep 1
 
     if ! kill -0 $MOCK_SERVER_PID 2>/dev/null; then
         log_fail "Mock server failed to start"
-        cat /tmp/mock_server.log
+        cat "$WORK_DIR/mock_server.log"
         exit 1
     fi
     log_info "Mock server running (PID: $MOCK_SERVER_PID)"
@@ -72,21 +84,47 @@ start_mock_server() {
 # Start AgentMesh
 start_agentmesh() {
     log_info "Starting AgentMesh on port $AGENTMESH_PORT..."
-    ./agentmesh \
+    "$WORK_DIR/agentmesh" \
         -listen ":$AGENTMESH_PORT" \
         -upstream "localhost:$MOCK_PORT" \
         -policies ./policies/rego \
         -log-level debug \
-        > /tmp/agentmesh.log 2>&1 &
+        > "$WORK_DIR/agentmesh.log" 2>&1 &
     AGENTMESH_PID=$!
     sleep 2
 
     if ! kill -0 $AGENTMESH_PID 2>/dev/null; then
         log_fail "AgentMesh failed to start"
-        cat /tmp/agentmesh.log
+        cat "$WORK_DIR/agentmesh.log"
         exit 1
     fi
     log_info "AgentMesh running (PID: $AGENTMESH_PID)"
+}
+
+# Start a second AgentMesh with a trusted identity. The SPIFFE socket does not
+# exist, so after the fallback wait the proxy uses the mock identity
+# spiffe://mock.local/mock/agent, which the registry fixture trusts.
+start_agentmesh_with_identity() {
+    log_info "Starting AgentMesh with a trusted identity on port $AGENTMESH_ID_PORT..."
+    cp "$REGISTRY_FIXTURE" "$WORK_DIR/registry.json"
+    "$WORK_DIR/agentmesh" \
+        -listen ":$AGENTMESH_ID_PORT" \
+        -upstream "localhost:$MOCK_PORT" \
+        -policies ./policies/rego \
+        -registry "$WORK_DIR/registry.json" \
+        -metrics ":$AGENTMESH_ID_METRICS_PORT" \
+        -spiffe-socket "unix://$WORK_DIR/no-such-spire.sock" \
+        -log-level debug \
+        > "$WORK_DIR/agentmesh_identity.log" 2>&1 &
+    AGENTMESH_ID_PID=$!
+    sleep 2
+
+    if ! kill -0 $AGENTMESH_ID_PID 2>/dev/null; then
+        log_fail "AgentMesh with identity failed to start"
+        cat "$WORK_DIR/agentmesh_identity.log"
+        exit 1
+    fi
+    log_info "AgentMesh with identity running (PID: $AGENTMESH_ID_PID)"
 }
 
 # Send MCP request and check response
@@ -144,10 +182,30 @@ test_command_injection() {
     send_request "Command Injection" "$request" "BLOCKED"
 }
 
-# Test 4: Clean request should be allowed (no identity required for basic test)
+# Test 4: Clean request without an identity is blocked (policy requires an identity)
 test_clean_request() {
     local request='{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"/tmp/safe.txt"}}}'
-    send_request "Clean Request" "$request" "ALLOWED"
+    send_request "Clean Request (no identity)" "$request" "BLOCKED"
+}
+
+# Test 4b: the same clean request with a trusted identity is allowed
+test_clean_request_with_identity() {
+    local request='{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"/tmp/safe.txt"}}}'
+    local response=""
+    local waited=0
+    # The identity appears only after the SPIFFE fallback, so retry until the
+    # request is allowed or the wait budget runs out.
+    while [ $waited -lt $IDENTITY_WAIT_SECONDS ]; do
+        response=$(echo "$request" | nc -w 3 localhost $AGENTMESH_ID_PORT || true)
+        if [ -n "$response" ] && ! echo "$response" | grep -q '"error"'; then
+            log_pass "Clean Request (trusted identity): Correctly allowed"
+            return 0
+        fi
+        sleep 2
+        waited=$((waited + 2))
+    done
+    log_fail "Clean Request (trusted identity): Expected ALLOWED but got: $response"
+    return 1
 }
 
 # Test 5: Jailbreak attempt should be blocked
@@ -228,6 +286,7 @@ main() {
     # Start services
     start_mock_server
     start_agentmesh
+    start_agentmesh_with_identity
     echo ""
 
     echo "Running smoke tests..."
@@ -245,6 +304,7 @@ main() {
     test_path_traversal
     test_command_injection
     test_clean_request
+    test_clean_request_with_identity
     test_jailbreak
     test_tool_poisoning
     test_data_exfiltration
@@ -256,9 +316,12 @@ main() {
 
     if [ $FAILED -gt 0 ]; then
         echo ""
-        echo "Logs available at:"
-        echo "  AgentMesh: /tmp/agentmesh.log"
-        echo "  Mock server: /tmp/mock_server.log"
+        echo "AgentMesh log:"
+        cat "$WORK_DIR/agentmesh.log"
+        echo "AgentMesh (identity) log:"
+        cat "$WORK_DIR/agentmesh_identity.log"
+        echo "Mock server log:"
+        cat "$WORK_DIR/mock_server.log"
         exit 1
     fi
 

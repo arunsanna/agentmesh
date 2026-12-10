@@ -35,6 +35,16 @@ var knownMCPMethods = map[string]bool{
 	"ping":                    true,
 	"notifications/cancelled": true,
 	"notifications/progress":  true,
+	"notifications/initialized":            true,
+	"notifications/message":                true,
+	"notifications/roots/list_changed":     true,
+	"notifications/resources/updated":      true,
+	"notifications/resources/list_changed": true,
+	"notifications/tools/list_changed":     true,
+	"notifications/prompts/list_changed":   true,
+	"roots/list":                           true,
+	"resources/templates/list":             true,
+	"elicitation/create":                   true,
 }
 
 // methodsRequiringParams lists methods that must have non-null params
