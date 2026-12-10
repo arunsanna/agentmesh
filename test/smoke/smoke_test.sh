@@ -47,11 +47,11 @@ log_info() {
 # Build AgentMesh and mock server
 build_binaries() {
     log_info "Building AgentMesh..."
-    cd /Users/megamind/code/a-lab/research/AI-Security/AI-Security-Poisioning/agent-mesh
+    cd "$(dirname "$0")/../.."
     go build -o agentmesh cmd/agentmesh/main.go
 
     log_info "Building mock MCP server..."
-    go build -o mock_server evaluation/scripts/mock_mcp_server.go
+    go build -o mock_server ./cmd/mock-mcp-server
 }
 
 # Start mock MCP server

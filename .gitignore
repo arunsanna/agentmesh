@@ -84,19 +84,6 @@ ehthumbs.db
 Thumbs.db
 Desktop.ini
 
-# =============================================================================
-# Evaluation & Results (large data files)
-# =============================================================================
-# Archive of old results
-evaluation/results/archive/
-
-# Large raw data files (keep processed/summary files)
-evaluation/results/*.json.bak
-evaluation/datasets/MCPSecBench/code/a.log
-
-# Temporary evaluation outputs
-evaluation/tmp/
-evaluation/scratch/
 
 # =============================================================================
 # Agent seat pages and AI assistant notes (local only, never published)
@@ -171,3 +158,7 @@ deploy/helm/*.tgz
 
 # Compiled binary (build output)
 /cmd/agentmesh/agentmesh
+
+# Local build output from the Makefile
+/agentmesh
+/mock_server

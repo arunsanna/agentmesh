@@ -74,8 +74,7 @@ in MCP tool arguments.
 1. Create policy file in `policies/rego/`
 2. Follow existing naming convention (`attack_type.rego`)
 3. Add unit tests in the same file
-4. Add test cases to `evaluation/datasets/`
-5. Run `make test-policies` to verify
+4. Run `make test-policies` to verify
 
 ### Policy Template
 

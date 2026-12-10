@@ -57,7 +57,7 @@ AgentMesh does **NOT** protect against:
 4. Policy-aware adversaries with direct policy access
 5. Denial of service attacks
 
-See [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) for full threat model.
+See [docs/THREAT-MODEL.md](THREAT-MODEL.md) for full threat model.
 
 ### Best Practices
 

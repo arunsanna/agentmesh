@@ -6,10 +6,9 @@
 - **Go 1.24+**: https://go.dev/dl/
 - **Docker 20.10+**: https://docs.docker.com/get-docker/
 
-### Optional (for full evaluation)
-- **Python 3.9+**: For evaluation scripts
-- **k6**: For load testing (https://k6.io/docs/get-started/installation/)
-- **Kubernetes 1.28+**: For K8s experiments
+### Optional
+- **Kubernetes 1.28+**: For cluster deployment
+- **OPA CLI**: For `make test-policies` (https://www.openpolicyagent.org/docs/latest/#running-opa)
 
 ## Quick Install
 
@@ -70,54 +69,6 @@ kubectl get pods -l app=agentmesh
 | `--max-agents` | `100` | Max concurrent agents (gateway mode) |
 | `--watch-policies` | `true` | Enable policy hot-reload |
 | `--log-level` | `info` | Log level (debug, info, warn, error) |
-
-### Environment Variables
-
-#### Local Development
-
-For evaluation scripts, use `.env` file (development only):
-
-```bash
-cd evaluation
-cp .env.example .env
-# Edit .env with your API keys
-```
-
-**Required variables:**
-- `OPENROUTER_API_KEY`: OpenRouter API key (https://openrouter.ai/keys)
-- `GOOGLE_CLOUD_PROJECT`: GCP project ID
-- `GOOGLE_CLOUD_LOCATION`: GCP region (default: us-central1)
-
-**Optional:**
-- `GOOGLE_APPLICATION_CREDENTIALS`: Path to service account JSON (local dev only)
-
-#### Production / CI/CD
-
-**DO NOT use .env files in production.** Instead, set environment variables directly:
-
-```bash
-# GitHub Actions: Use repository secrets
-# Settings → Secrets and variables → Actions → New repository secret
-
-# Kubernetes: Use Secrets
-kubectl create secret generic agentmesh-eval \
-  --from-literal=OPENROUTER_API_KEY=sk-or-v1-... \
-  --from-literal=GOOGLE_CLOUD_PROJECT=your-project-id
-
-# Docker: Pass as environment variables
-docker run -e OPENROUTER_API_KEY=$OPENROUTER_API_KEY \
-  -e GOOGLE_CLOUD_PROJECT=$GOOGLE_CLOUD_PROJECT \
-  agentmesh:latest
-
-# For GCP: Use Workload Identity instead of service account keys
-# https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity
-```
-
-**Security best practices:**
-- Never commit `.env` files or API keys to version control
-- Use secret management solutions (GitHub Secrets, HashiCorp Vault, GCP Secret Manager)
-- Rotate API keys regularly
-- Use Workload Identity or IRSA for cloud provider authentication
 
 ## Verification
 

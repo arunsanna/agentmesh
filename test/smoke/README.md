@@ -52,12 +52,11 @@ make test-smoke-go
 ### Individual Tests
 ```bash
 # Go tests
-cd /Users/megamind/code/a-lab/research/AI-Security/AI-Security-Poisioning/agent-mesh
 go test -v ./test/smoke/
 
 # Shell tests (requires built binaries)
 make build build-mock
-./evaluation/scripts/smoke_test.sh
+./test/smoke/smoke_test.sh
 ```
 
 ## What These Tests Catch
@@ -111,7 +110,7 @@ cat /tmp/agentmesh.log
 cat /tmp/mock_server.log
 
 # Run with verbose output
-./evaluation/scripts/smoke_test.sh
+./test/smoke/smoke_test.sh
 ```
 
 ### Go Tests
