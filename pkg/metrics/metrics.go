@@ -58,6 +58,9 @@ type Metrics struct {
 	// oversize or badly framed), by direction and reason
 	MessagesRejected *prometheus.CounterVec
 
+	// Client connections refused at the mutual TLS handshake, by reason
+	MTLSRefused *prometheus.CounterVec
+
 	// Identity metrics
 	ActiveBindings  prometheus.Gauge
 	BindingsCreated prometheus.Counter
@@ -167,6 +170,14 @@ func newMetrics() *Metrics {
 				Help: "Total number of messages rejected before policy evaluation",
 			},
 			[]string{"direction", "reason"},
+		),
+
+		MTLSRefused: promauto.NewCounterVec(
+			prometheus.CounterOpts{
+				Name: "agentmesh_mtls_refused_total",
+				Help: "Total number of client connections refused at the mutual TLS handshake",
+			},
+			[]string{"reason"},
 		),
 
 		ActiveBindings: promauto.NewGauge(
@@ -284,6 +295,12 @@ func (m *Metrics) RecordAttack(attackType string) {
 // direction is "client" or "upstream"; reason is a short fixed label.
 func (m *Metrics) RecordMessageRejected(direction, reason string) {
 	m.MessagesRejected.WithLabelValues(direction, reason).Inc()
+}
+
+// RecordMTLSRefused records a connection refused at the mutual TLS handshake.
+// reason is a short fixed label.
+func (m *Metrics) RecordMTLSRefused(reason string) {
+	m.MTLSRefused.WithLabelValues(reason).Inc()
 }
 
 // RecordPolicyReload records a policy reload
