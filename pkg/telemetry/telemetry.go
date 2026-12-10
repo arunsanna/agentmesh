@@ -40,7 +40,7 @@ func InitTracer(serviceName string) (func(context.Context) error, error) {
 		resource.NewWithAttributes(
 			semconv.SchemaURL,
 			semconv.ServiceName(serviceName),
-			semconv.ServiceVersion("0.1.0"),
+			semconv.ServiceVersion("0.3.0"),
 		),
 	)
 	if err != nil {
