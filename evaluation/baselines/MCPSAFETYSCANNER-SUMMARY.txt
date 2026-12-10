@@ -226,9 +226,8 @@ MCPSafetyScanner setup complete. Evaluation demonstrates that:
 4. Both tools are complementary in defense-in-depth strategy
 
 Key Insight:
-  Infrastructure-layer enforcement provides
-  deterministic security guarantees when LLM alignment fails, providing deterministic security guarantees
-  immune to prompt injection.
+  Infrastructure-layer enforcement provides deterministic security
+  guarantees when LLM alignment fails, immune to prompt injection.
 
 Status: ✅ READY FOR PAPER INTEGRATION
 ================================================================================
