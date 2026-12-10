@@ -2,11 +2,11 @@
 
 ## Overview
 
-Smoke tests automatically catch policy wiring bugs by testing the complete pipeline: request parsing → policy evaluation → enforcement decision. These tests address the reviewer feedback requesting automated validation of policy wiring.
+Smoke tests automatically catch policy wiring bugs by testing the complete pipeline: request parsing → policy evaluation → enforcement decision.
 
 ## Test Suite Components
 
-### 1. Shell Script (`evaluation/scripts/smoke_test.sh`)
+### 1. Shell Script (`test/smoke/smoke_test.sh`)
 **Purpose**: End-to-end integration tests with real network traffic
 
 **What it does**:
@@ -32,7 +32,7 @@ Smoke tests automatically catch policy wiring bugs by testing the complete pipel
 ```bash
 make smoke-test
 # or
-./evaluation/scripts/smoke_test.sh
+./test/smoke/smoke_test.sh
 ```
 
 ### 2. Go Tests (`test/smoke/smoke_test.go`)

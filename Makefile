@@ -24,7 +24,7 @@ build:
 # Build mock server for testing
 build-mock:
 	@echo "Building mock MCP server..."
-	$(GO) build $(GOFLAGS) -o $(BUILD_DIR)/$(MOCK_SERVER) evaluation/scripts/mock_mcp_server.go
+	$(GO) build $(GOFLAGS) -o $(BUILD_DIR)/$(MOCK_SERVER) ./cmd/mock-mcp-server
 	@echo "✓ Built $(MOCK_SERVER)"
 
 # Run unit tests
@@ -48,7 +48,7 @@ test-smoke-go:
 # Run shell smoke tests
 smoke-test: build build-mock
 	@echo "Running shell smoke tests..."
-	@./evaluation/scripts/smoke_test.sh
+	@./test/smoke/smoke_test.sh
 	@echo "✓ Shell smoke tests passed"
 
 # Run all tests (unit + policy + smoke)
