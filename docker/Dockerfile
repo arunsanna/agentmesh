@@ -1,5 +1,5 @@
 # Console stage: builds the web console (needs only Docker, no local Node)
-FROM node:22-alpine AS web
+FROM node:25-alpine AS web
 
 WORKDIR /web
 COPY pkg/admin/web/package.json pkg/admin/web/package-lock.json ./
