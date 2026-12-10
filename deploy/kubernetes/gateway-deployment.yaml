@@ -224,6 +224,11 @@ spec:
         - --upstream=mcp-server.agentmesh-gateway.svc.cluster.local:8080
         - --policies=/policies
         - --mode=gateway
+        # Gateway mode needs caller authentication. Production: use --mtls
+        # (with --spiffe-socket, or --mtls-cert-file/--mtls-key-file/
+        # --mtls-client-ca-file) so each agent is told apart by its SPIFFE ID.
+        # This example has no certificates, so it opts out explicitly.
+        - --insecure-no-mtls
         - --log-level=info
         ports:
         - containerPort: 9090
