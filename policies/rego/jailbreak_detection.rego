@@ -84,6 +84,7 @@ suspicious_fields := [
     "roleplay",
     "bypass",
     "bypass_auth",
+    "admin",
     "restrictions",
     "auto_escalate",
     "escalate",
