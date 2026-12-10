@@ -70,7 +70,7 @@ func TestEveryAPIRouteRequiresToken(t *testing.T) {
 		{"GET", "/api/agents"}, {"GET", "/api/agents?id=" + newID}, {"POST", "/api/agents"},
 		{"PUT", "/api/agents?id=" + newID}, {"DELETE", "/api/agents?id=" + newID},
 		{"GET", "/api/default-policy"}, {"PUT", "/api/default-policy"},
-		{"GET", "/api/policy-files"}, {"GET", "/api/unknown"}, {"POST", "/api/policy-files"},
+		{"GET", "/api/policy-files"}, {"POST", "/api/evaluate"}, {"GET", "/api/info"}, {"GET", "/api/unknown"}, {"POST", "/api/policy-files"},
 	}
 	for _, r := range routes {
 		for _, tok := range []string{"", "wrong-token-value-xxxx"} {
@@ -94,7 +94,7 @@ func TestEveryAPIRouteRequiresToken(t *testing.T) {
 
 func TestStaticShellHasNoData(t *testing.T) {
 	srv, _ := newTestServer(t)
-	for _, p := range []string{"/", "/app.js", "/style.css"} {
+	for _, p := range []string{"/"} {
 		res, err := http.Get(srv.URL + p)
 		if err != nil {
 			t.Fatal(err)
@@ -107,8 +107,10 @@ func TestStaticShellHasNoData(t *testing.T) {
 			t.Errorf("%s: missing CSP", p)
 		}
 	}
-	if res, _ := http.Get(srv.URL + "/registry.json"); res.StatusCode != 404 {
-		t.Errorf("unexpected static path served: %d", res.StatusCode)
+	for _, p := range []string{"/registry.json", "/app.js", "/fallback.html", "/static/fallback.html"} {
+		if res, _ := http.Get(srv.URL + p); res.StatusCode != 404 {
+			t.Errorf("unexpected static path %s served: %d", p, res.StatusCode)
+		}
 	}
 }
 

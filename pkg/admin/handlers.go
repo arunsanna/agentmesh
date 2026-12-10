@@ -11,6 +11,7 @@ import (
 type handlers struct {
 	store Store
 	files PolicyFiles
+	eval  Evaluator
 }
 
 // agentView is an agent id with its rule, as returned by the API.
