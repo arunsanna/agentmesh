@@ -37,6 +37,21 @@ spiffe:
   # Socket path for SPIFFE Workload API
   socketPath: "unix:///run/spire/sockets/agent.sock"
 
+# Mutual TLS on the proxy listener: callers are authenticated and their SPIFFE ID
+# is the identity policy sees. Off by default. A standalone proxy shared by
+# several agents should turn it on (it then runs in gateway mode, which refuses
+# to start without it unless insecureNoMtls is set).
+mtls:
+  enabled: false
+  # Server certificate, key and client CA bundle (PEM) for use without SPIRE.
+  # Leave empty to use the SPIFFE Workload API (needs spiffe.enabled).
+  # Mount them from a Secret at secretName, which holds tls.crt, tls.key, ca.crt.
+  secretName: ""
+  # Only accept callers from this SPIFFE trust domain (optional)
+  trustDomain: ""
+  # Allow standalone (gateway) mode without mutual TLS; not recommended
+  insecureNoMtls: false
+
 # Prometheus metrics
 metrics:
   enabled: true

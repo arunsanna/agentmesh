@@ -48,6 +48,21 @@ spec:
             {{- if .Values.spiffe.enabled }}
             - --spiffe-socket={{ .Values.spiffe.socketPath }}
             {{- end }}
+            {{- if .Values.mtls.enabled }}
+            - --mode=gateway
+            - --mtls
+            {{- if .Values.mtls.secretName }}
+            - --mtls-cert-file=/etc/agentmesh/mtls/tls.crt
+            - --mtls-key-file=/etc/agentmesh/mtls/tls.key
+            - --mtls-client-ca-file=/etc/agentmesh/mtls/ca.crt
+            {{- end }}
+            {{- with .Values.mtls.trustDomain }}
+            - --mtls-trust-domain={{ . }}
+            {{- end }}
+            {{- else if .Values.mtls.insecureNoMtls }}
+            - --mode=gateway
+            - --insecure-no-mtls
+            {{- end }}
           ports:
             - name: proxy
               containerPort: {{ .Values.proxy.listenPort }}
@@ -80,6 +95,11 @@ spec:
               mountPath: /run/spire/sockets
               readOnly: true
             {{- end }}
+            {{- if and .Values.mtls.enabled .Values.mtls.secretName }}
+            - name: mtls
+              mountPath: /etc/agentmesh/mtls
+              readOnly: true
+            {{- end }}
       volumes:
         - name: policies
           configMap:
@@ -89,5 +109,10 @@ spec:
           hostPath:
             path: /run/spire/sockets
             type: Directory
+        {{- end }}
+        {{- if and .Values.mtls.enabled .Values.mtls.secretName }}
+        - name: mtls
+          secret:
+            secretName: {{ .Values.mtls.secretName }}
         {{- end }}
 {{- end }}

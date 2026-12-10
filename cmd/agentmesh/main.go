@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/tls"
 	"flag"
 	"fmt"
 	"os"
@@ -52,7 +53,15 @@ func main() {
 	registryPath := flag.String("registry", "", "Path to the agent registry JSON file (empty uses the built-in sample agents)")
 	adminAddr := flag.String("admin", "", "Admin console listen address, e.g. 9443 (loopback) or 0.0.0.0:9443; empty disables it")
 	adminTokenFile := flag.String("admin-token-file", "", "File holding the admin bearer token (or set AGENTMESH_ADMIN_TOKEN)")
+	mtls := mtlsOptions{}
+	flag.BoolVar(&mtls.Enabled, "mtls", false, "Require mutual TLS on the proxy listener; the caller's SPIFFE ID (single URI SAN of its verified client certificate) is the identity policy sees. Required in gateway mode")
+	flag.StringVar(&mtls.CertFile, "mtls-cert-file", "", "Server certificate (PEM) for mutual TLS, for use without SPIRE; needs --mtls-key-file and --mtls-client-ca-file. Without these files --mtls uses the SPIFFE Workload API (--spiffe-socket)")
+	flag.StringVar(&mtls.KeyFile, "mtls-key-file", "", "Server private key (PEM) for mutual TLS, paired with --mtls-cert-file")
+	flag.StringVar(&mtls.ClientCAFile, "mtls-client-ca-file", "", "Trust bundle (PEM) of the authorities whose client certificates are accepted, for use without SPIRE")
+	flag.StringVar(&mtls.TrustDomain, "mtls-trust-domain", "", "Only accept callers from this SPIFFE trust domain, e.g. example.org (empty accepts any trusted domain)")
+	flag.BoolVar(&mtls.InsecureNoMTLS, "insecure-no-mtls", false, "Allow gateway mode without mutual TLS (callers are not authenticated; not recommended)")
 	flag.Parse()
+	mtls.SpiffeSocket = *spiffeSocket
 
 	if *showVersion {
 		fmt.Printf("AgentMesh v%s (built: %s)\n", version, buildTime)
@@ -73,6 +82,14 @@ func main() {
 		deployMode = GatewayMode
 	} else if *mode != "sidecar" {
 		log.Fatal().Str("mode", *mode).Msg("Invalid deployment mode (use 'sidecar' or 'gateway')")
+	}
+
+	mtlsWarning, err := validateMTLSOptions(deployMode, mtls)
+	if err != nil {
+		log.Fatal().Err(err).Msg("Invalid mutual TLS configuration")
+	}
+	if mtlsWarning != "" {
+		log.Warn().Msg(mtlsWarning)
 	}
 
 	log.Info().
@@ -170,8 +187,18 @@ func main() {
 		log.Warn().Msg("Gateway mode without --require-spiffe uses IP-based agent ID (spoofable, not recommended)")
 	}
 
+	var serverTLS *tls.Config
+	if mtls.Enabled {
+		serverTLS, err = buildServerTLS(mtls, identityClient)
+		if err != nil {
+			log.Fatal().Err(err).Msg("Failed to set up mutual TLS")
+		}
+		log.Info().Msg("Mutual TLS enabled on the proxy listener")
+	}
+
 	// Create proxy
 	proxy := &Proxy{
+		tlsConfig:      serverTLS,
 		listenAddr:     *listenAddr,
 		upstreamAddr:   *upstreamAddr,
 		parser:         mcpParser,

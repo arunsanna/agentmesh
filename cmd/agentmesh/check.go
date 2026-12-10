@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/arunsanna/agentmesh/pkg/identity"
 	"github.com/arunsanna/agentmesh/pkg/parser"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
@@ -28,7 +29,7 @@ func (p *Proxy) loggerFor(agentID string, fields map[string]string) zerolog.Logg
 		ctx = ctx.Str(k, v)
 	}
 	// Gateway mode: include agent ID in logs for traceability
-	if p.mode == GatewayMode {
+	if p.mode == GatewayMode || p.tlsConfig != nil {
 		ctx = ctx.Str("agent", agentID)
 	}
 	return ctx.Logger()
@@ -36,12 +37,21 @@ func (p *Proxy) loggerFor(agentID string, fields map[string]string) zerolog.Logg
 
 // identityContext builds the identity input for policy evaluation. It is
 // passed for every message, whatever its method.
-func (p *Proxy) identityContext() map[string]interface{} {
-	if p.identity == nil {
-		return nil
+//
+// With mutual TLS on, the identity is the verified caller of the connection
+// (never the proxy's own); without a caller there is no identity.
+func (p *Proxy) identityContext(ctx context.Context) map[string]interface{} {
+	var agentIdentity *identity.AgentIdentity
+	if p.tlsConfig != nil {
+		agentIdentity, _ = ctx.Value(callerKey{}).(*identity.AgentIdentity)
+	} else if p.identity != nil {
+		var err error
+		agentIdentity, err = p.identity.GetIdentity()
+		if err != nil {
+			return nil
+		}
 	}
-	agentIdentity, err := p.identity.GetIdentity()
-	if err != nil || agentIdentity == nil {
+	if agentIdentity == nil {
 		return nil
 	}
 	identityCtx := map[string]interface{}{
@@ -51,9 +61,11 @@ func (p *Proxy) identityContext() map[string]interface{} {
 		"attested":     agentIdentity.Attested,
 	}
 	// Add user binding if exists
-	if binding, ok := p.identity.GetBinding(agentIdentity.WorkloadID); ok {
-		identityCtx["user_id"] = binding.UserID
-		identityCtx["permissions"] = binding.Permissions
+	if p.identity != nil {
+		if binding, ok := p.identity.GetBinding(agentIdentity.WorkloadID); ok {
+			identityCtx["user_id"] = binding.UserID
+			identityCtx["permissions"] = binding.Permissions
+		}
 	}
 	return identityCtx
 }
@@ -63,7 +75,7 @@ func (p *Proxy) identityContext() map[string]interface{} {
 // evaluation error is a deny (fail closed).
 func (p *Proxy) checkMessage(ctx context.Context, msg *parser.MCPMessage, agentID string) (bool, string) {
 	start := time.Now()
-	decision, evalErr := p.policy.EvaluateWithIdentity(ctx, msg, p.identityContext())
+	decision, evalErr := p.policy.EvaluateWithIdentity(ctx, msg, p.identityContext(ctx))
 	evalDuration := time.Since(start)
 
 	method := metricMethod(msg)
