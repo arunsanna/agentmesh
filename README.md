@@ -157,6 +157,8 @@ See [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) Section 5 for detailed rational
   --spiffe-socket=/run/spire/sockets/agent.sock  # Optional: SPIFFE
 ```
 
+Per-agent tool rules live in a registry file that you can manage from an optional web console; see [docs/ADMIN-CONSOLE.md](docs/ADMIN-CONSOLE.md).
+
 ## API Endpoints
 
 | Endpoint | Port | Description |

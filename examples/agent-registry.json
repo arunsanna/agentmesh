@@ -1,0 +1,66 @@
+{
+  "trusted_domain": "spiffe://agentmesh.io/",
+  "default_agent_policy": {
+    "allowed_tools": [],
+    "blocked_tools": [
+      "execute_command",
+      "execute_trade",
+      "send_email",
+      "database_query"
+    ]
+  },
+  "agents": {
+    "spiffe://agentmesh.io/ns/agentmesh-eval/sa/agent-trading": {
+      "allowed_tools": [
+        "get_stock_price",
+        "execute_trade",
+        "portfolio_query",
+        "market_data"
+      ],
+      "blocked_tools": [
+        "send_email",
+        "read_file",
+        "execute_command"
+      ],
+      "max_trade_value": 100000
+    },
+    "spiffe://agentmesh.io/ns/agentmesh-eval/sa/agent-email": {
+      "allowed_tools": [
+        "send_email",
+        "read_inbox",
+        "compose_draft",
+        "list_contacts"
+      ],
+      "blocked_tools": [
+        "execute_trade",
+        "database_query",
+        "execute_command"
+      ],
+      "max_recipients": 10
+    },
+    "spiffe://agentmesh.io/ns/agentmesh-eval/sa/agent-research": {
+      "allowed_tools": [
+        "web_search",
+        "read_file",
+        "database_query",
+        "summarize_text"
+      ],
+      "blocked_tools": [
+        "execute_command",
+        "execute_trade",
+        "send_email",
+        "write_file"
+      ],
+      "read_only": true
+    },
+    "spiffe://agentmesh.io/agent/test-agent": {
+      "allowed_tools": [],
+      "blocked_tools": [
+        "execute_command",
+        "rm_rf",
+        "drop_table"
+      ],
+      "test_mode": true
+    }
+  }
+}
