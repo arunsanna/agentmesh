@@ -29,12 +29,11 @@ Smoke tests automatically catch policy wiring bugs by testing the complete pipel
 - Trust domain validation
 - Attack pattern coverage
 
-**Run**:
+**Run** (in a container, see [DEVELOPMENT.md](DEVELOPMENT.md)):
 ```bash
 make smoke-test
-# or
-./test/smoke/smoke_test.sh
 ```
+`make smoke-test` builds the proxy and the mock server and runs `test/smoke/smoke_test.sh`. It needs `netcat` and `curl`.
 
 ### 2. Go Tests (`test/smoke/smoke_test.go`)
 **Purpose**: Unit-level validation of policy engine behavior
@@ -52,7 +51,7 @@ make smoke-test
 - `TestIdentityBasedAccess`: Per-agent tool restrictions (trading/email/research)
 - `TestMissingIdentity`: Requests without identity handling
 
-**Run**:
+**Run** (in a container):
 ```bash
 make test-smoke-go
 # or
@@ -127,10 +126,10 @@ identityCtx := map[string]interface{}{
     "attested":     agentIdentity.Attested,
 }
 
-// In policy.go (line 134)
+// In pkg/policy/engine.go
 input["identity"] = identity
 
-// In OPA policy (identity_based_access.rego:44)
+// In OPA policy (identity_based_access.rego)
 spiffe_id := input.identity.spiffe_id
 ```
 
@@ -142,7 +141,7 @@ Tests ensure this path is consistent across:
 
 ### 3. Trust Domain Validation
 ```rego
-# identity_based_access.rego:111
+# identity_based_access.rego
 deny contains msg if {
     input.method == "tools/call"
     spiffe_id := input.identity.spiffe_id
@@ -187,49 +186,9 @@ FAIL: Identity field path: Policies do not use input.identity.spiffe_id
 
 This immediately tells you there's a field path mismatch.
 
-## CI/CD Integration
+## CI
 
-### GitHub Actions Example
-```yaml
-name: Smoke Tests
-on: [push, pull_request]
-
-jobs:
-  smoke-tests:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-go@v4
-        with:
-          go-version: '1.24'
-
-      - name: Install OPA
-        run: |
-          curl -L -o opa https://openpolicyagent.org/downloads/latest/opa_linux_amd64
-          chmod +x opa
-          sudo mv opa /usr/local/bin/
-
-      - name: Run smoke tests
-        run: make test-all
-```
-
-### Pre-commit Hook
-```bash
-#!/bin/bash
-# .git/hooks/pre-commit
-make test-smoke-go || exit 1
-```
-
-## Performance
-
-- **Go tests**: ~1.7s total
-- **Shell tests**: ~5-10s (includes service startup)
-- **Combined**: <15s
-
-Fast enough for:
-- Pre-commit hooks
-- CI on every push
-- Development iteration
+The smoke tests run in containers. Run them locally the same way (see [DEVELOPMENT.md](DEVELOPMENT.md)); the shell script needs `netcat` and `curl` in the container image.
 
 ## Maintenance
 
@@ -299,6 +258,6 @@ Follow the pattern in `TestIdentityBasedAccess`:
 ## References
 
 - Main implementation: `cmd/agentmesh/` (`pump.go` forwarding loops, `check.go` policy evaluation, `framing.go` message framing)
-- Policy engine: `pkg/policy/engine.go` (lines 124-186)
+- Policy engine: `pkg/policy/engine.go`
 - Identity policies: `policies/rego/identity_based_access.rego`
 - Attack detection: `policies/rego/mcp_attacks.rego`
