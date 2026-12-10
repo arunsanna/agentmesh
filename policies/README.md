@@ -1,124 +1,94 @@
 # OPA Policy Library
 
-This directory contains Open Policy Agent (OPA) policies for MCP tool authorization.
+This directory holds the Open Policy Agent (OPA) policies the proxy evaluates for every MCP message. Per-agent tool rules are data, not policy source; see [docs/ADMIN-CONSOLE.md](../docs/ADMIN-CONSOLE.md).
 
-## Policy Files
+## Policy files (`rego/`)
 
-| Policy | Description | Attack Types |
-|--------|-------------|--------------|
-| `sql_injection.rego` | SQL injection detection | UNION, boolean-based, time-based, stacked |
-| `command_injection.rego` | Shell command injection | Metacharacters, dangerous commands |
-| `path_traversal.rego` | Path traversal detection | `../`, URL encoding, null bytes |
-| `data_exfiltration.rego` | Data theft prevention | API keys, passwords, webhooks |
-| `jailbreak_detection.rego` | Prompt injection patterns | Role override, instruction injection |
-| `ssrf_detection.rego` | Server-side request forgery | Internal IPs, cloud metadata |
-| `xxe_detection.rego` | XML external entities | DOCTYPE, ENTITY, file:// |
-| `identity_based_access.rego` | SPIFFE-based authorization | Per-agent tool restrictions |
-| `mcp_attacks.rego` | MCP-specific attacks | Tool poisoning, schema bypass |
-| `tool_allowlist.rego` | Tool whitelist | Unknown tool blocking |
-| `response_filtering.rego` | Response data filtering | PII, secrets, system files |
+| Policy | What it covers |
+|--------|----------------|
+| `main.rego` | Combines the `deny` rules from all other files into the allow/deny decision |
+| `mcp_methods.rego` | Which MCP methods are allowed, with method-specific rules (including the standard handshake) |
+| `tool_allowlist.rego` | Global tool allowlist; blocks unknown tools |
+| `identity_based_access.rego` | SPIFFE-based authorization from the agent registry (`data.agentmesh_registry`) |
+| `sql_injection.rego` | SQL injection patterns in tool arguments |
+| `command_injection.rego` | Shell metacharacters and dangerous commands |
+| `path_traversal.rego` | Path traversal in file arguments |
+| `data_exfiltration.rego` | Secrets and suspicious external destinations |
+| `jailbreak_detection.rego` | Prompt injection, role escalation and instruction override |
+| `agentic_attacks.rego` | Agent-specific injection and manipulation patterns |
+| `policy_puppetry.rego` | Fake policy or configuration objects used to bypass restrictions |
+| `confused_deputy.rego` | Privilege escalation, impersonation and token theft attempts |
+| `ssrf_detection.rego` | Requests to internal addresses and cloud metadata |
+| `xxe_detection.rego` | XML external entity patterns |
+| `web_attacks.rego` | SSRF, XXE, CSRF and similar web attacks |
+| `mcp_attacks.rego`, `mcp_specific.rego` | MCP-specific attacks such as tool poisoning and tool shadowing |
+| `response_filtering.rego`, `response_inspection.rego` | Checks on upstream responses (method `response/inspect`) for sensitive data and size |
+| `encoding_utils.rego` | Helper functions that decode base64, URL and hex encodings |
 
-## Policy Statistics
-
-- **Total Files**: 12
-- **Lines of Code**: 1,688
+Each `*_test.rego` file holds the OPA tests for the policy of the same name.
 
 ## Usage
 
-### With AgentMesh Binary
+The proxy loads every `.rego` file in the directory given by `--policies`:
 
 ```bash
-./agentmesh --policies=./policies/rego
+agentmesh --policies=./policies/rego
 ```
 
-### With Docker
-
-```bash
-docker run -v $(pwd)/policies/rego:/policies agentmesh:latest --policies=/policies
-```
-
-### With Kubernetes
+In the container image the policies are at `/policies/rego`. To use your own, mount a directory and point `--policies` at it. On Kubernetes, put them in a ConfigMap:
 
 ```bash
 kubectl create configmap agentmesh-policies --from-file=policies/rego/
 ```
 
-## Policy Structure
+## Policy structure
 
-Each policy follows this structure:
+Detection policies are in `package agentmesh.authz` and add `deny` rules; `main.rego` turns the set of denies into the decision.
 
 ```rego
 package agentmesh.authz
 
 import rego.v1
 
-# Main detection rule
-detect_[attack_type] if {
+deny contains msg if {
     input.method == "tools/call"
-    # Detection logic
-}
-
-# Deny rule
-deny contains reason if {
-    detect_[attack_type]
-    reason := "[attack type] detected"
+    # detection logic
+    msg := "[attack type] detected"
 }
 ```
 
-## Input Format
+## Input format
 
-Policies receive MCP JSON-RPC requests as input:
+Requests and notifications are evaluated with their MCP fields and, when the proxy has an identity for the caller, an `identity` object:
 
 ```json
 {
   "method": "tools/call",
-  "params": {
-    "name": "tool_name",
-    "arguments": {
-      "arg1": "value1"
-    }
-  },
+  "params": { "name": "tool_name", "arguments": { "arg1": "value1" } },
+  "tool": { "name": "tool_name", "arguments": { "arg1": "value1" } },
   "identity": {
-    "spiffe_id": "spiffe://agentmesh.io/agent/trading-agent",
-    "trust_domain": "agentmesh.io"
+    "spiffe_id": "spiffe://agentmesh.io/ns/default/sa/agent-x",
+    "trust_domain": "agentmesh.io",
+    "workload_id": "ns/default/sa/agent-x",
+    "attested": true
   }
 }
 ```
 
-## Testing Policies
+Upstream responses are evaluated with `method` set to `response/inspect` and the `result` or `error`. They carry no `identity`.
 
-```bash
-# Run OPA unit tests
-make test-policies
+## Testing policies
 
-# Or manually
-opa test policies/rego/ -v
-```
+Run the OPA tests in a container (see [docs/DEVELOPMENT.md](../docs/DEVELOPMENT.md)); the target is `opa test policies/rego`. Some Go tests also load this directory.
 
-## Adding New Policies
+## Adding a policy
 
-1. Create `policies/rego/[attack_type].rego`
-2. Define `detect_[attack_type]` rule
-3. Add `deny` rule with reason
-4. Include unit tests in same file
-5. Run `make test-policies`
+See [CONTRIBUTING.md](../CONTRIBUTING.md#adding-a-policy).
 
-## Hot Reload
+## Hot reload
 
-Policies support hot-reload via file watching:
+With `--watch-policies=true` (the default) the proxy watches the policy directory and reloads after changes settle (a 500 ms debounce in `pkg/policy/engine.go`).
 
-```bash
-./agentmesh --watch-policies=true
-```
+## Known gaps
 
-Changes to `.rego` files are applied within 500ms without restart.
-
-## Known Gaps
-
-Documented bypass cases:
-
-- Unicode fullwidth characters
-- CONCAT-based SQL functions
-- Symlink path bypasses
-
-These require defense-in-depth (parameterized queries, realpath canonicalization).
+Documented bypass cases include Unicode fullwidth characters, CONCAT-based SQL functions and symlink path bypasses. Pattern-based policies have finite coverage; see the [threat model](../docs/THREAT-MODEL.md).

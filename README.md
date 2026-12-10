@@ -1,264 +1,139 @@
 # AgentMesh
 
-**A policy-enforcing proxy for MCP tool calls.**
+**A policy-enforcing proxy that sits between AI agents and their MCP tool servers and decides, for every message, whether it may pass.**
 
-## Key Idea
+Policies are written in Rego and evaluated by Open Policy Agent (OPA). They are deterministic code, so the same message gets the same decision whatever model produced it.
 
-OPA policies are deterministic code, not prompts, so they cannot be socially engineered. When LLM alignment fails, the infrastructure layer still makes consistent, auditable allow/deny decisions on every MCP tool call, independent of the model that produced it.
+## What it does
 
----
+AgentMesh listens where an agent would connect to a tool server, parses each JSON-RPC message, asks the policy engine for a decision, and either forwards the message or answers with a JSON-RPC error. It does this in both directions: requests and notifications from the agent, and responses and server requests from the tool server.
 
-## Overview
-
-AgentMesh is a per-agent sidecar proxy that intercepts Model Context Protocol (MCP) JSON-RPC traffic and enforces security policies using Open Policy Agent (OPA). It provides model-agnostic security guarantees that hold even when LLM alignment fails (jailbreaks).
-
-**Why MCP?** The Model Context Protocol has become the de-facto standard for AI agent tool integration since its announcement by Anthropic (Nov 2024) and adoption by OpenAI (Mar 2025). With support from major providers (Anthropic, OpenAI, Google DeepMind), and enterprise adoption (GitHub, Block, Apollo), MCP represents the industry's convergence on a standard agent protocol.
-
-## Key Features
-
-- **MCP Protocol Interception**: Parses JSON-RPC `tools/call` requests at the infrastructure layer
-- **OPA Policy Engine**: Declarative Rego policies for attack detection (SQL injection, path traversal, command injection, jailbreak patterns, data exfiltration)
-- **Policy Hot-Reload**: File-watching with debouncing for zero-downtime policy updates
-- **SPIFFE/SPIRE Identity**: Workload identity with user-to-agent binding for attenuated delegation
-- **Observability**: Prometheus metrics, OpenTelemetry tracing, structured logging
-- **Kubernetes-Native**: Helm charts for sidecar deployment
-
-## Architecture
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                  Kubernetes Pod                              │
-│  ┌─────────────────┐    ┌─────────────────────────────────┐ │
-│  │   Agent         │    │      AgentMesh Sidecar          │ │
-│  │   Container     │───▶│  ┌───────────┐  ┌────────────┐  │ │
-│  │  (Claude, GPT,  │    │  │ MCP       │  │ OPA        │  │ │
-│  │   Gemini, etc)  │    │  │ Parser    │──│ Engine     │  │ │
-│  └─────────────────┘    │  └───────────┘  └────────────┘  │ │
-│                         │  ┌───────────┐  ┌────────────┐  │ │
-│                         │  │ SPIFFE    │  │ Metrics    │  │ │
-│                         │  │ Identity  │  │ /OTEL      │  │ │
-│                         │  └───────────┘  └────────────┘  │ │
-│                         └─────────────────────────────────┘ │
-└─────────────────────────────────────────────────────────────┘
+```text
+ agents            AgentMesh proxy                              tool server
+┌───────┐      ┌──────────────────────────────────────┐      ┌─────────────┐
+│ agent │─────▶│ parse ─▶ request check ─▶ forward ───┼─────▶│ MCP tools   │
+│ agent │◀─────│ block or ◀─ response check ◀─ parse ◀┼──────│ (JSON-RPC   │
+└───────┘      │ pass                                 │      │  over TCP)  │
+               │      │                │              │      └─────────────┘
+               │      ▼                ▼              │
+               │   policy engine (OPA / Rego)         │
+               │      └─ agent registry (JSON data)   │
+               └──────────────────────────────────────┘
 ```
 
-## Quick Start
+- A denied request gets a JSON-RPC error carrying its id; the tool server never sees it.
+- A blocked response is replaced by a JSON-RPC error carrying the original response id.
+- A message the parser rejects is never forwarded. Policy evaluation errors count as a deny.
+- Each client connection gets its own connection to the tool server.
 
-### Docker Compose (Development)
+## Features
+
+- **Policy on every message**: every MCP message gets a decision in both directions, whatever its method. The standard MCP handshake methods are allowed.
+- **Strict parsing**: duplicate keys, unexpected top-level keys, case-variant parameter keys and batches are refused, so policy sees what the receiving side will read. `--max-message-size` caps one message.
+- **Rego policy library**: detectors for SQL injection, command injection, path traversal, SSRF, XXE, data exfiltration, jailbreak and prompt injection patterns, and MCP-specific attacks such as tool poisoning. See [policies/README.md](policies/README.md).
+- **Per-agent tool rules as data**: allowed and blocked tools and limits per SPIFFE ID in a JSON registry file.
+- **Management console**: optional web console and API for the registry.
+- **Caller authentication**: SPIFFE mutual TLS on the listener.
+- **Policy hot reload**: the proxy watches the policy directory and reloads on change.
+- **Observability**: Prometheus metrics, `/health` and `/ready` endpoints, OpenTelemetry tracing (set `OTEL_EXPORTER_OTLP_ENDPOINT`), structured logs.
+- **Kubernetes**: Helm chart and sample manifests for sidecar and gateway deployments.
+
+## Quick start
+
+You need Docker with Compose v2. Nothing else is installed on your machine.
 
 ```bash
-# Build and run with mock MCP server
-docker-compose -f docker/docker-compose.test.yaml up -d
-
-# Test policy enforcement
-echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"execute_command","arguments":{"command":"cat /etc/passwd"}}}' | nc localhost 9090
-
-# Expected: Access denied (path traversal detected)
+git clone https://github.com/arunsanna/agentmesh.git
+cd agentmesh
+docker compose -f docker/docker-compose.yaml up --build -d --wait
+docker compose -f docker/docker-compose.yaml run --rm demo
+docker compose -f docker/docker-compose.yaml down
 ```
 
-### Kubernetes (Production)
+The `demo` service sends one allowed tool call and one denied tool call through the proxy, prints each verdict, and exits 0 only when both came out as documented. Details and the expected output are in [docs/QUICKSTART.md](docs/QUICKSTART.md).
 
-```bash
-# Install with Helm
-helm install agentmesh deploy/helm/agentmesh \
-  --set mode=sidecar \
-  --set proxy.listenPort=9090
+## Management console
 
-# Apply custom policies
-kubectl create configmap agentmesh-policies --from-file=policies/rego/
-```
+Per-agent tool rules live in a registry file. An optional console, served by the proxy, edits that file and applies each change to the running policy engine without a restart. It includes a panel to try a tool call and see the verdict.
 
-## Security Model
+The console is off by default. It needs `--registry` and a token (`--admin-token-file` or `AGENTMESH_ADMIN_TOKEN`), and a bare port listens on loopback only. See [docs/ADMIN-CONSOLE.md](docs/ADMIN-CONSOLE.md).
 
-**Threat Model**: See [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) for detailed adversary assumptions, trust boundaries, attack surface analysis, and security properties.
+## Agent identity
 
-**Key Security Properties**:
-- **Attack Surface Reduction**: deterministic policies block malicious tool calls even when the LLM has been jailbroken (without the policy layer, those calls execute)
-- **Immune to Prompt Injection**: OPA policies are code, not prompts - cannot be "convinced" to allow attacks
-- **Deterministic**: Same input → same decision. No variance, no social engineering, fully auditable.
-- **Zero Trust**: LLM is untrusted; infrastructure layer enforces security independent of model behavior
+By default the proxy cannot tell callers apart: policy sees the proxy's own identity. With `--mtls` the listener requires mutual TLS, and the caller's SPIFFE ID, from its verified client certificate, is the identity policy sees. Trust material comes from the SPIFFE Workload API or from certificate files.
 
-## Limitations
-
-AgentMesh provides infrastructure-layer security enforcement, but **does not** defend against:
-
-### What We DO NOT Protect Against
-
-1. **Semantic Misuse of Allowed Tools**
-   - Example: Using `send_email` to send to wrong recipient
-   - Why: Policies can't understand business logic intent
-
-2. **Extremely Obfuscated Payloads**
-   - Example: Multi-layer encoding, custom ciphers
-   - Why: Regex patterns can't catch arbitrary obfuscation
-
-3. **Novel Attack Patterns (Zero-Days)**
-   - Example: Undiscovered attack techniques
-   - Why: Policies are manually engineered, not learned
-
-4. **Timing/Side-Channel Attacks**
-   - Example: Inferring data via response timing
-   - Why: No timing analysis implemented
-
-5. **Denial of Service (DoS)**
-   - Example: Flooding with valid but expensive requests
-   - Why: No rate limiting implemented
-
-6. **Policy Poisoning**
-   - Example: Attacker modifies .rego files
-   - Why: Assumes trusted policy source
-
-7. **Data Poisoning/Training Attacks**
-   - Example: Compromising the LLM itself
-   - Why: Out of scope - we assume untrusted but functional LLM
-
-8. **Collusion Attacks**
-   - Example: Multiple agents coordinating to bypass
-   - Why: No cross-agent correlation
-
-9. ~~**Response Filtering**~~ (**Now Implemented**)
-   - Response filtering for sensitive data (PII, secrets, system files) is now available
-   - See `policies/rego/response_filtering.rego` for implementation
-
-10. **Policy-Aware Adversaries**
-   - Example: Attacker studies Rego files and crafts targeted evasion attacks
-   - Why: Signature-based policies have finite coverage, cannot stop all semantic equivalents
-   - Value: AgentMesh still raises attack cost significantly, forces less effective techniques
-   - Mitigation: Defense-in-depth, continuous policy updates, monitoring for evasion attempts
-   - See [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) Section 5.16 for detailed discussion
-
-**Key Principle**: Policies are **manually engineered** and must evolve with new attack patterns. We provide defense-in-depth against known attacks, not learned behavior detection.
-
-See [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) Section 5 for detailed rationale and examples.
-
-## Policy Library
-
-| Policy | Description | Attack Types Blocked |
-|--------|-------------|---------------------|
-| `sql_injection.rego` | SQL injection detection | UNION, boolean-based, time-based, stacked queries |
-| `command_injection.rego` | Shell injection detection | Metacharacters, dangerous commands, sandbox escape |
-| `path_traversal.rego` | Path traversal detection | `../`, URL encoding, null bytes |
-| `data_exfiltration.rego` | Data theft prevention | API keys, passwords, external webhooks |
-| `jailbreak_detection.rego` | Prompt injection patterns | Role override, instruction injection, encoding obfuscation |
-| `ssrf_detection.rego` | Server-side request forgery | Internal IPs, cloud metadata, dangerous schemes |
-| `xxe_detection.rego` | XML external entities | DOCTYPE, ENTITY, file:// protocol |
-| `identity_based_access.rego` | SPIFFE-based authorization | Identity-based tool restrictions |
-| `mcp_attacks.rego` | MCP-specific attacks | Tool poisoning, schema bypass, tool shadowing |
+Mutual TLS is off by default. Gateway mode (one proxy for several agents) refuses to start without it unless you pass `--insecure-no-mtls`. Details are in [SECURITY.md](SECURITY.md).
 
 ## Configuration
 
+Configuration is by command-line flag. Run `agentmesh --help` for the full list.
+
+| Flag | Default | Purpose |
+|------|---------|---------|
+| `--listen` | `:9090` | Address for MCP traffic |
+| `--upstream` | `localhost:8080` | Tool server address |
+| `--policies` | `./policies/rego` | Policy directory |
+| `--watch-policies` | `true` | Reload policies on change |
+| `--metrics` | `:9091` | Metrics and health address |
+| `--mode` | `sidecar` | `sidecar` or `gateway` |
+| `--max-agents` | `100` | Concurrent agents (gateway mode) |
+| `--max-message-size` | 1 MiB | Largest accepted JSON-RPC message |
+| `--request-timeout` | `30s` | Timeout for individual requests |
+| `--registry` | built-in sample agents | Agent registry JSON file |
+| `--admin`, `--admin-token-file` | off | Management console address and token file |
+| `--spiffe-socket` | none | SPIFFE Workload API socket |
+| `--require-spiffe` | `false` | Fail closed without a SPIFFE identity |
+| `--mtls` | `false` | Require mutual TLS from callers |
+| `--mtls-cert-file`, `--mtls-key-file`, `--mtls-client-ca-file` | none | Certificate files instead of SPIRE |
+| `--mtls-trust-domain` | any | Only accept callers from this trust domain |
+| `--insecure-no-mtls` | `false` | Allow gateway mode without mutual TLS |
+| `--log-level` | `info` | `debug`, `info`, `warn` or `error` |
+| `--version` | | Print the version and exit |
+
+[docs/INSTALL.md](docs/INSTALL.md) describes each flag.
+
+## Policy library
+
+The Rego policies are in [policies/rego](policies/rego), each with an OPA test file. Detection policies add `deny` rules; `main.rego` combines them. The table of policies, the input format and how to add one are in [policies/README.md](policies/README.md).
+
+## Deploying
+
+A Helm chart is in [deploy/helm/agentmesh](deploy/helm/agentmesh), and sample manifests for sidecar, gateway and SPIRE setups are in [deploy/kubernetes](deploy/kubernetes). See [deploy/kubernetes/README.md](deploy/kubernetes/README.md) and [docs/INSTALL.md](docs/INSTALL.md).
+
 ```bash
-./agentmesh \
-  --listen=:9090 \           # MCP traffic port
-  --upstream=localhost:8080 \ # Backend MCP server
-  --policies=./policies/rego \ # OPA policy directory
-  --metrics=:9091 \           # Prometheus/health endpoints
-  --watch-policies=true \     # Enable hot-reload
-  --spiffe-socket=/run/spire/sockets/agent.sock  # Optional: SPIFFE
+helm install agentmesh deploy/helm/agentmesh --set mode=sidecar
 ```
-
-Per-agent tool rules live in a registry file that you can manage from an optional web console; see [docs/ADMIN-CONSOLE.md](docs/ADMIN-CONSOLE.md).
-
-## API Endpoints
-
-| Endpoint | Port | Description |
-|----------|------|-------------|
-| `/health` | 9091 | Liveness probe |
-| `/ready` | 9091 | Readiness probe |
-| `/metrics` | 9091 | Prometheus metrics |
 
 ## Testing
 
-AgentMesh includes comprehensive smoke tests to catch policy wiring bugs automatically:
+All builds and tests run in containers; see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the commands. The end-to-end smoke script and the Go smoke tests are described in [docs/SMOKE_TESTS.md](docs/SMOKE_TESTS.md).
 
-```bash
-# Run all tests (unit + policy + smoke)
-make test-all
+## Limitations
 
-# Run only smoke tests
-make smoke-test
+- **Transport**: the proxy speaks newline-delimited JSON-RPC over raw TCP. It does not speak MCP stdio or the HTTP transport yet.
+- **Identity on responses**: request and notification checks get the caller identity; response checks do not.
+- **No audit log yet**: decisions go to the process log and to metrics. There is no dedicated, durable audit trail.
+- **Denial reasons are returned to the caller**: the error carries the policy's reason text, which tells a probing caller which rule matched.
+- **No rate limiting** and no protection against flooding with valid requests.
+- **Pattern-based policies** have finite coverage. They do not catch semantic misuse of an allowed tool, heavily obfuscated payloads or new attack patterns.
+- **Policy source is trusted**: anyone who can change the policy files or the registry changes what is allowed.
+- **Mutual TLS is off by default**, and certificate files are read once at start-up; rotate them by restarting the proxy.
+- **Admin console** serves plain HTTP; put it behind TLS or a port-forward if it must be reached from elsewhere.
 
-# Run Go smoke tests (policy wiring validation)
-make test-smoke-go
+See [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) for what AgentMesh does and does not protect against.
 
-# Run unit tests
-make test
+## Documentation
 
-# Run OPA policy tests
-make test-policies
-```
+The index is [docs/README.md](docs/README.md).
 
-**Smoke tests validate**:
-- End-to-end: request → parser → policy → decision
-- Identity field paths (`input.identity.spiffe_id`)
-- Trust domain validation (`agentmesh.io`)
-- Attack pattern detection (SQL injection, path traversal, etc.)
-- Per-agent access control (trading/email/research agents)
+## Contributing
 
-**Robustness tests validate** (sidecar-as-target testing):
-- Malformed JSON handling (9 test cases: empty input, truncated JSON, missing fields, binary data)
-- Oversize payload handling (1KB, 100KB, 1MB payloads with timing/DoS warnings)
-- Abusive client patterns (6 test cases: duplicate keys, type confusion, injection in keys)
+See [CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md). Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-See [docs/SMOKE_TESTS.md](docs/SMOKE_TESTS.md) for detailed documentation.
+## Security
 
-## Project Structure
+Report vulnerabilities privately; see [SECURITY.md](SECURITY.md).
 
-```
-agent-mesh/
-├── cmd/agentmesh/       # Main binary
-├── cmd/mock-mcp-server/ # Mock MCP server for local testing
-├── pkg/
-│   ├── parser/          # MCP JSON-RPC parser
-│   ├── policy/          # OPA integration + hot-reload
-│   ├── identity/        # SPIFFE/SPIRE client
-│   ├── metrics/         # Prometheus metrics
-│   └── telemetry/       # OpenTelemetry tracing
-├── policies/rego/       # OPA policy library
-├── test/smoke/          # Smoke tests for policy wiring
-├── deploy/
-│   ├── kubernetes/      # Raw K8s manifests
-│   └── helm/agentmesh/  # Helm chart
-└── docs/                # Install, quick start, threat model
-```
+## Licence
 
-## Building
-
-```bash
-# Build binary
-go build -o bin/agentmesh ./cmd/agentmesh/
-
-# Build Docker image
-docker build -f docker/Dockerfile -t agentmesh:latest .
-
-# Run tests
-go test -cover ./pkg/...
-```
-
-## Related Work
-
-| System | Comparison |
-|--------|------------|
-| **ModSecurity** | HTTP WAF; cannot parse MCP JSON-RPC nested arguments |
-| **LangChain Guards** | In-process; bypassed via memory corruption |
-| **Guardrails AI/NeMo** | LLM input/output focus; complementary to AgentMesh tool-layer |
-| **Progent** (arXiv:2504.11703) | Gateway mode; larger blast radius than a per-agent sidecar* |
-| **AgentBound** (arXiv:2510.21236) | MCP access control; lacks DPI for tool arguments |
-| **Envoy + ext_authz** | Protocol-agnostic; requires custom filter for MCP |
-
-*The blast-radius advantage assumes gateway without equivalent security controls (no mTLS, NetworkPolicy, credential rotation). With hardened gateway deployment (mTLS + NetworkPolicy + monitoring), the blast radius gap narrows but architectural advantages remain: sidecar provides process isolation, independent failure domains, and per-agent policy customization. See [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) Section 5.15 for detailed discussion.
-
-## License
-
-Apache 2.0
-
-## Citation
-
-```bibtex
-@software{agentmesh2025,
-  title = {AgentMesh: Infrastructure-Layer Security for MCP-Based AI Agents},
-  author = {Sanna, Arun},
-  year = {2025},
-  url = {https://github.com/arunsanna/agentmesh}
-}
-```
+Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
