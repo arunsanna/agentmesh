@@ -1,7 +1,6 @@
 ---
 # Gateway Architecture Deployment for AgentMesh
 # Single shared proxy - all agents route through one gateway
-# Used for empirical sidecar vs gateway comparison
 ---
 apiVersion: v1
 kind: Namespace

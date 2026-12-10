@@ -1,5 +1,5 @@
 ---
-# Test deployment for AgentMesh on MicroEKS
+# Test deployment for AgentMesh
 # Uses mock MCP server to validate sidecar pattern
 
 apiVersion: v1

@@ -1,6 +1,6 @@
 # MCP-Specific Attack Detection Policy
 # This policy detects attacks specific to the MCP protocol
-# Based on MCPSecBench taxonomy (arXiv:2508.13220)
+# Based on the MCPSecBench taxonomy
 
 package agentmesh.authz
 
