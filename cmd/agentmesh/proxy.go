@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/tls"
 	"fmt"
 	"net"
 	"sync"
@@ -29,7 +30,11 @@ type Proxy struct {
 	maxMessageSize int            // Maximum size of one JSON-RPC message in bytes
 	agentConns     map[string]int // Track connections per agent (gateway mode)
 	agentMu        sync.RWMutex   // Mutex for agentConns map
+	tlsConfig      *tls.Config    // Mutual TLS on the listener; nil leaves it plain TCP
 }
+
+// callerKey carries the verified caller identity in a connection's context.
+type callerKey struct{}
 
 // Start begins listening for connections
 func (p *Proxy) Start(ctx context.Context) error {
@@ -68,6 +73,19 @@ func (p *Proxy) handleConnection(ctx context.Context, clientConn net.Conn) {
 
 	clientAddr := clientConn.RemoteAddr().String()
 	agentID := p.extractAgentID(clientAddr)
+
+	// Mutual TLS: the caller is the SPIFFE ID of its verified certificate.
+	// A client that fails the handshake never reaches policy or the upstream.
+	if p.tlsConfig != nil {
+		tlsConn, caller, err := p.handshake(ctx, clientConn)
+		if err != nil {
+			return
+		}
+		clientConn = tlsConn
+		defer func() { _ = clientConn.Close() }()
+		agentID = caller.SPIFFEID
+		ctx = context.WithValue(ctx, callerKey{}, caller)
+	}
 
 	// Gateway mode: track and limit agent connections
 	if p.mode == GatewayMode {
