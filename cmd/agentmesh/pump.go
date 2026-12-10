@@ -9,6 +9,7 @@ import (
 	"net"
 	"time"
 
+	"github.com/arunsanna/agentmesh/pkg/parser"
 	"github.com/rs/zerolog/log"
 )
 
@@ -79,9 +80,30 @@ func (p *Proxy) framingFailure(direction string, replyTo net.Conn, agentID strin
 	}
 }
 
+// screen decides one parsed message: a request or notification goes through
+// checkMessage, a response through checkResponse. It reports whether the
+// message may be forwarded; on a denial it answers the party waiting on it.
+func (p *Proxy) screen(ctx context.Context, msg *parser.MCPMessage, size int, agentID string, sender, receiver net.Conn) bool {
+	if msg.IsResponse() {
+		allowed, reason := p.checkResponse(ctx, msg, size, agentID)
+		if !allowed {
+			// The receiver is waiting for this answer: give it an error
+			// carrying the original id instead.
+			sendError(receiver, msg.RawID(), codeBlocked, fmt.Sprintf("Response blocked: %s", reason))
+		}
+		return allowed
+	}
+	allowed, reason := p.checkMessage(ctx, msg, agentID)
+	if !allowed && msg.ID != nil { // notifications get no reply
+		sendError(sender, msg.RawID(), codeDenied, fmt.Sprintf("Access denied: %s", reason))
+	}
+	return allowed
+}
+
 // proxyWithPolicy forwards client messages upstream. Each complete message is
-// parsed and evaluated by the policy engine; nothing is forwarded without an
-// allow decision. Messages the parser rejects are dropped.
+// parsed under the strict checks and evaluated by the policy engine; nothing
+// is forwarded without an allow decision. Messages the parser rejects are
+// dropped.
 func (p *Proxy) proxyWithPolicy(ctx context.Context, src, dst net.Conn, agentID string) error {
 	mr := newMessageReader(src, p.maxMessageSize)
 	for {
@@ -103,20 +125,14 @@ func (p *Proxy) proxyWithPolicy(ctx context.Context, src, dst net.Conn, agentID 
 			return err
 		}
 
-		msg, parseErr := p.parser.Parse(data)
+		msg, parseErr := p.parser.ParseMessage(data)
 		if parseErr != nil {
 			p.rejectMessage("client", src, agentID, "unparseable", parseErr)
 			continue
 		}
-
-		if allowed, reason := p.checkMessage(ctx, msg, agentID); !allowed {
-			// Notifications (no id) get no reply
-			if msg.ID != nil {
-				sendError(src, msg.RawID(), codeDenied, fmt.Sprintf("Access denied: %s", reason))
-			}
+		if !p.screen(ctx, msg, len(data), agentID, src, dst) {
 			continue
 		}
-
 		if err := writeMessage(dst, data); err != nil {
 			return err
 		}
@@ -137,31 +153,14 @@ func (p *Proxy) proxyWithResponseInspection(ctx context.Context, src, dst net.Co
 			return err
 		}
 
-		// Request or notification initiated by the upstream
-		if msg, parseErr := p.parser.Parse(data); parseErr == nil {
-			if allowed, reason := p.checkMessage(ctx, msg, agentID); !allowed {
-				if msg.ID != nil {
-					sendError(src, msg.RawID(), codeDenied, fmt.Sprintf("Access denied: %s", reason))
-				}
-				continue
-			}
-			if err := writeMessage(dst, data); err != nil {
-				return err
-			}
+		msg, parseErr := p.parser.ParseMessage(data)
+		if parseErr != nil {
+			p.rejectMessage("upstream", dst, agentID, "unparseable", parseErr)
 			continue
 		}
-
-		resp, respErr := p.parser.ParseResponse(data)
-		if respErr != nil {
-			p.rejectMessage("upstream", dst, agentID, "unparseable", respErr)
+		if !p.screen(ctx, msg, len(data), agentID, src, dst) {
 			continue
 		}
-
-		if allowed, reason := p.checkResponse(ctx, resp, len(data), agentID); !allowed {
-			sendError(dst, resp.RawID(), codeBlocked, fmt.Sprintf("Response blocked: %s", reason))
-			continue
-		}
-
 		if err := writeMessage(dst, data); err != nil {
 			return err
 		}
