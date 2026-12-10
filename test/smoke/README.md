@@ -40,6 +40,7 @@ These tests catch policy wiring bugs by:
 ## Running Tests
 
 ### Quick Start
+Run these in a container, not on your machine; see [docs/DEVELOPMENT.md](../../docs/DEVELOPMENT.md). The shell script needs `netcat` and `curl` in the container.
 ```bash
 # Run all tests (recommended)
 make test-all
@@ -56,9 +57,8 @@ make test-smoke-go
 # Go tests
 go test -v ./test/smoke/
 
-# Shell tests (requires built binaries)
-make build build-mock
-./test/smoke/smoke_test.sh
+# Shell tests (builds the binaries, then runs the script)
+make smoke-test
 ```
 
 ## What These Tests Catch
@@ -110,8 +110,8 @@ Both test suites exit with:
 # On failure the script prints the proxy and mock server logs before it
 # removes its temp directory
 
-# Run with verbose output
-./test/smoke/smoke_test.sh
+# Re-run just the shell tests
+make smoke-test
 ```
 
 ### Go Tests
@@ -128,14 +128,7 @@ go test -v -run . ./test/smoke/ 2>&1 | grep -A 5 FAIL
 
 ## Integration with CI/CD
 
-Add to GitHub Actions:
-```yaml
-- name: Run smoke tests
-  run: make smoke-test
-
-- name: Run all tests
-  run: make test-all
-```
+Run `make smoke-test` (shell) and `make test-smoke-go` (Go) in a container that has Go, `netcat` and `curl`.
 
 ## Test Coverage
 
@@ -156,4 +149,3 @@ Current coverage:
 - [ ] Test policy hot-reload
 - [ ] Test response inspection policies
 - [ ] Test metrics collection
-- [ ] Test performance (latency < 5ms)

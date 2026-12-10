@@ -1,43 +1,43 @@
 # Kubernetes Deployment
 
-Deploy AgentMesh to Kubernetes as a sidecar proxy.
+Deploy AgentMesh to Kubernetes as a sidecar next to each agent, or as a shared gateway.
 
 ## Prerequisites
 
 - Kubernetes 1.28+
 - kubectl configured
-- Helm 3.x (for Helm deployment)
+- Helm 3 (for the Helm chart)
+- An image of AgentMesh your cluster can pull. Build it with `docker build -f docker/Dockerfile -t agentmesh:latest .` and push it to your registry. The manifests use placeholder image names; replace them.
 
-## Quick Start
+## Quick start
 
-### Using Helm (Recommended)
+### Helm
 
 ```bash
-# Install AgentMesh
-helm install agentmesh ../helm/agentmesh \
+# From the repository root
+helm install agentmesh deploy/helm/agentmesh \
   --set mode=sidecar \
   --set proxy.listenPort=9090
 
-# Verify
 kubectl get pods -l app=agentmesh
 ```
 
-### Using Raw Manifests
+The chart's values are in `deploy/helm/agentmesh/values.yaml`: `mode` (`sidecar` or `standalone`), `image`, `proxy`, `resources`, `spiffe`, `mtls`, `metrics`, `policies` and `securityContext`.
+
+### Raw manifests
 
 ```bash
-# Apply manifests
-kubectl apply -f sidecar.yaml
+kubectl apply -f deploy/kubernetes/sidecar.yaml
 
-# Apply policies as ConfigMap
 kubectl create configmap agentmesh-policies \
-  --from-file=../../policies/rego/
+  --from-file=policies/rego/
 ```
 
-## Deployment Modes
+## Deployment modes
 
-### Sidecar Mode (Default)
+### Sidecar (default)
 
-Each agent pod gets its own AgentMesh sidecar:
+Each agent pod gets its own AgentMesh container:
 
 ```yaml
 spec:
@@ -52,98 +52,43 @@ spec:
       - --upstream=localhost:8080
 ```
 
-**Advantages**:
-- Smaller blast radius (one agent per proxy)
-- Per-agent policy customization
-- Independent failure domains
+One proxy per agent keeps the blast radius to one agent and lets each agent have its own policy.
 
-### Gateway Mode
+### Gateway
 
-Single AgentMesh instance for multiple agents:
+One AgentMesh instance serves several agents. Gateway mode refuses to start unless callers are authenticated with mutual TLS (`--mtls`) or you pass `--insecure-no-mtls`, which leaves callers unauthenticated and is not recommended.
 
 ```yaml
-spec:
-  containers:
-  - name: agentmesh
-    image: agentmesh:latest
-    args:
-      - --mode=gateway
-      - --max-agents=100
-      - --require-spiffe=true
+args:
+  - --mode=gateway
+  - --max-agents=100
+  - --mtls
+  - --spiffe-socket=/run/spire/sockets/agent.sock
 ```
 
-**Use When**:
-- Resource-constrained environments
-- Centralized policy enforcement
-- Multi-tenant clusters
+The sample `gateway-deployment.yaml` shows a gateway deployment.
 
 ## Configuration
 
-### Environment Variables
+Configuration is by command-line flag; the full list is in [docs/INSTALL.md](../../docs/INSTALL.md). The proxy reads one environment variable for tracing, `OTEL_EXPORTER_OTLP_ENDPOINT`, and `AGENTMESH_ADMIN_TOKEN` for the admin console token.
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `AGENTMESH_LISTEN` | Listen address | `:9090` |
-| `AGENTMESH_UPSTREAM` | Upstream MCP server | `localhost:8080` |
-| `AGENTMESH_POLICIES` | Policy directory | `/policies` |
-| `AGENTMESH_LOG_LEVEL` | Log level | `info` |
+## SPIFFE/SPIRE
 
-### Helm Values
+For workload identity:
 
-```yaml
-# values.yaml
-mode: sidecar
-proxy:
-  listenPort: 9090
-  metricsPort: 9091
-policies:
-  configMapName: agentmesh-policies
-spiffe:
-  enabled: true
-  socketPath: /run/spire/sockets/agent.sock
-```
-
-## NetworkPolicy
-
-Recommended NetworkPolicy for agent pods:
-
-```yaml
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: agent-isolation
-spec:
-  podSelector:
-    matchLabels:
-      app: agent
-  policyTypes:
-  - Egress
-  egress:
-  - to:
-    - podSelector:
-        matchLabels:
-          app: agentmesh
-    ports:
-    - port: 9090
-```
-
-## SPIFFE/SPIRE Integration
-
-For cryptographic identity binding:
-
-1. Deploy SPIRE (see `spire-deployment.yaml`)
-2. Register workload entries
-3. Enable SPIFFE in AgentMesh:
+1. Deploy SPIRE (see `spire-deployment.yaml`).
+2. Register workload entries.
+3. Start AgentMesh with the Workload API socket:
 
 ```bash
-./agentmesh \
-  --spiffe-socket=/run/spire/sockets/agent.sock \
-  --require-spiffe=true
+agentmesh --spiffe-socket=/run/spire/sockets/agent.sock --mtls
 ```
+
+`--require-spiffe` makes the proxy fail closed when it cannot get a SPIFFE identity.
 
 ## Monitoring
 
-### Health Checks
+Health, readiness and metrics are served over HTTP on the `--metrics` address (default `:9091`): `/health`, `/ready` and `/metrics`.
 
 ```yaml
 livenessProbe:
@@ -156,53 +101,33 @@ readinessProbe:
     port: 9091
 ```
 
-### Prometheus Metrics
-
-Scrape configuration:
-
-```yaml
-- job_name: agentmesh
-  kubernetes_sd_configs:
-  - role: pod
-  relabel_configs:
-  - source_labels: [__meta_kubernetes_pod_label_app]
-    regex: agentmesh
-    action: keep
-```
+The chart can create a ServiceMonitor for the Prometheus Operator (`metrics.serviceMonitor.enabled`).
 
 ## Files
 
 | File | Description |
 |------|-------------|
-| `sidecar.yaml` | Sidecar deployment manifest |
-| `gateway.yaml` | Gateway deployment manifest |
-| `real-deployment.yaml` | Production-ready deployment |
-| `spire-deployment.yaml` | SPIRE server/agent deployment |
-| `networkpolicy.yaml` | Agent isolation policy |
+| `sidecar.yaml` | Sidecar deployment sample |
+| `gateway-deployment.yaml` | One shared proxy that all agents route through |
+| `real-deployment.yaml` | SPIRE identity, NetworkPolicy, sidecar injection and several sample agents, with a mock tool server upstream |
+| `spire-deployment.yaml` | SPIRE server and agent |
+| `test-deployment.yaml` | Sidecar test deployment with a mock tool server |
+
+The sample manifests use the namespace `agentmesh-eval`. It appears in SPIFFE IDs used by the sample registry, so keep it unless you change both.
 
 ## Troubleshooting
 
-### Policies Not Loading
+### Policies not loading
 
 ```bash
-# Check ConfigMap
 kubectl describe configmap agentmesh-policies
-
-# Check pod logs
 kubectl logs <pod> -c agentmesh
 ```
 
-### SPIFFE Connection Failed
+### SPIFFE connection failed
 
 ```bash
-# Verify SPIRE agent
-kubectl exec -it spire-agent-xxx -- \
+kubectl exec -it <spire-agent-pod> -- \
   /opt/spire/bin/spire-agent healthcheck \
   -socketPath /run/spire/sockets/agent.sock
 ```
-
-### High Latency
-
-1. Check pod resource limits
-2. Enable connection pooling
-3. Consider horizontal scaling

@@ -2,8 +2,8 @@ apiVersion: v2
 name: agentmesh
 description: Infrastructure-layer security enforcement for MCP-based AI agents
 type: application
-version: 0.2.0
-appVersion: "0.2.0"
+version: 0.3.0
+appVersion: "0.3.0"
 keywords:
   - ai-security
   - mcp
@@ -13,4 +13,4 @@ keywords:
 home: https://github.com/arunsanna/agentmesh
 maintainers:
   - name: Arun Sanna
-    email: arun@example.com
+    email: arun.sanna@ieee.org
