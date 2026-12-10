@@ -38,7 +38,7 @@ func main() {
 		fmt.Printf("Failed to listen: %v\n", err)
 		os.Exit(1)
 	}
-	defer listener.Close()
+	defer func() { _ = listener.Close() }()
 
 	fmt.Printf("Mock MCP Server listening on :%s\n", port)
 
@@ -53,7 +53,7 @@ func main() {
 }
 
 func handleConnection(conn net.Conn) {
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 	fmt.Printf("New connection from %s\n", conn.RemoteAddr())
 
 	buf := make([]byte, 65536)
@@ -97,7 +97,7 @@ func handleConnection(conn net.Conn) {
 		}
 
 		respBytes, _ := json.Marshal(resp)
-		conn.Write(respBytes)
+		_, _ = conn.Write(respBytes)
 		fmt.Printf("Sent response for %s\n", req.Method)
 	}
 }
