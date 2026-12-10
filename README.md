@@ -12,7 +12,7 @@ OPA policies are deterministic code, not prompts, so they cannot be socially eng
 
 AgentMesh is a per-agent sidecar proxy that intercepts Model Context Protocol (MCP) JSON-RPC traffic and enforces security policies using Open Policy Agent (OPA). It provides model-agnostic security guarantees that hold even when LLM alignment fails (jailbreaks).
 
-**Why MCP?** The Model Context Protocol has become the de-facto standard for AI agent tool integration since its announcement by Anthropic (Nov 2024) and adoption by OpenAI (Mar 2025). With 2,000+ server implementations, support from major providers (Anthropic, OpenAI, Google DeepMind), and enterprise adoption (GitHub, Block, Apollo), MCP represents the industry's convergence on a standard agent protocol. However, security research found 100% of internet-exposed MCP servers lacking authentication, highlighting the urgent need for infrastructure-layer security frameworks like AgentMesh. See [docs/MCP-ADOPTION-ANALYSIS.md](docs/MCP-ADOPTION-ANALYSIS.md) for detailed adoption analysis.
+**Why MCP?** The Model Context Protocol has become the de-facto standard for AI agent tool integration since its announcement by Anthropic (Nov 2024) and adoption by OpenAI (Mar 2025). With support from major providers (Anthropic, OpenAI, Google DeepMind), and enterprise adoption (GitHub, Block, Apollo), MCP represents the industry's convergence on a standard agent protocol.
 
 ## Key Features
 
@@ -244,7 +244,7 @@ go test -cover ./pkg/...
 | **AgentBound** (arXiv:2510.21236) | MCP access control; lacks DPI for tool arguments |
 | **Envoy + ext_authz** | Protocol-agnostic; requires custom filter for MCP |
 
-*The blast-radius advantage assumes gateway without equivalent security controls (no mTLS, NetworkPolicy, credential rotation). With hardened gateway deployment (mTLS + NetworkPolicy + monitoring), the blast radius gap narrows but architectural advantages remain: sidecar provides process isolation, independent failure domains, and per-agent policy customization. See [docs/RELATED-WORK-COMPARISON.md](docs/RELATED-WORK-COMPARISON.md) "Fair Comparison" section and [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) Section 5.15 for detailed discussion.
+*The blast-radius advantage assumes gateway without equivalent security controls (no mTLS, NetworkPolicy, credential rotation). With hardened gateway deployment (mTLS + NetworkPolicy + monitoring), the blast radius gap narrows but architectural advantages remain: sidecar provides process isolation, independent failure domains, and per-agent policy customization. See [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) Section 5.15 for detailed discussion.
 
 ## License
 

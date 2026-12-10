@@ -821,7 +821,6 @@ Contributors who report valid security issues will be acknowledged in:
 
 - GitHub Security Advisories
 - CHANGELOG.md
-- Research paper (if before publication)
 
 ---
 
