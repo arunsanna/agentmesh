@@ -144,7 +144,6 @@ func (d *PathTraversalDetector) Check(path string) (bool, string) {
 type CommandInjectionDetector struct {
 	patterns         []*regexp.Regexp
 	escapePatterns   []*regexp.Regexp
-	dangerousCommands []string
 }
 
 // NewCommandInjectionDetector creates a new command injection detector

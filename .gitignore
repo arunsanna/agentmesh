@@ -168,3 +168,6 @@ deploy/helm/*.tgz
 
 # Local Playwright MCP page snapshots (may capture private tokens typed into pages)
 .playwright-mcp/
+
+# Compiled binary (build output)
+/cmd/agentmesh/agentmesh

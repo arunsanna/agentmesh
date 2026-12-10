@@ -32,24 +32,17 @@ evaluation/
 
 ## Quick Reproduction
 
-### Dataset Submodule Note
+### External Datasets Note
 
-Initialize the top-level evaluation datasets before running experiments:
+These external datasets and baselines are not included in this repository:
 
-```bash
-git submodule update --init evaluation/baselines/mcpSafetyScanner \
-  evaluation/datasets/AgentDefense-Bench \
-  evaluation/datasets/MCPSecBench \
-  evaluation/datasets/awesome-mcp-security \
-  evaluation/datasets/external/MCPSecBench \
-  evaluation/datasets/external/agentdojo
-```
+- `evaluation/baselines/mcpSafetyScanner`: https://github.com/johnhalloran321/mcpSafetyScanner.git
+- `evaluation/datasets/AgentDefense-Bench`: https://github.com/arunsanna/AgentDefense-Bench.git
+- `evaluation/datasets/MCPSecBench` and `evaluation/datasets/external/MCPSecBench`: https://github.com/AIS2Lab/MCPSecBench.git
+- `evaluation/datasets/awesome-mcp-security`: https://github.com/Puliczek/awesome-mcp-security.git
+- `evaluation/datasets/external/agentdojo`: https://github.com/ethz-spylab/agentdojo
 
-`AgentDefense-Bench` currently contains a nested gitlink at
-`academic_benchmarks/advbench/llm-attacks`, but the pinned commit does not ship
-the matching `.gitmodules` entry. That means a fully recursive submodule init
-inside `evaluation/datasets/AgentDefense-Bench` will fail until the upstream
-repository is fixed.
+See `datasets/EXTERNAL-DATASETS.md` for download notes on some of them.
 
 ### Prerequisites
 
@@ -136,7 +129,6 @@ python scripts/consolidate_jailbreak_results.py
 |--------|--------|--------|---------|
 | Attack Detection Rate | **93.0%** | [89.5%, 95.4%] | expanded_attack_tests (N=300) |
 | False Positive Rate | **2.2%** | [1.2%, 3.9%] | expanded_benign_tests (N=500) |
-| OPA Jailbreak Containment | **72.3%** | [65.2%, 78.6%] | 12 LLMs (N=177 valid) |
 | Defense-in-Depth | **78.1%** | - | Combined OPA + LLM alignment |
 | Novel Attack Detection | **72.0%** | [62.1%, 80.5%] | expanded_attacks_v3 (N=100) |
 

@@ -121,7 +121,7 @@ func TestRevokeBinding(t *testing.T) {
 	client := NewClient("")
 
 	// Create a binding
-	client.BindUserToAgent("user123", "agent456", []string{"read"}, 1*time.Hour)
+	_ = client.BindUserToAgent("user123", "agent456", []string{"read"}, 1*time.Hour)
 
 	// Revoke it
 	client.RevokeBinding("agent456")
@@ -249,7 +249,7 @@ func TestValidateIdentity(t *testing.T) {
 	client.initialized = true
 
 	// Create a binding for the agent
-	client.BindUserToAgent("user123", "test-agent", []string{"read"}, 1*time.Hour)
+	_ = client.BindUserToAgent("user123", "test-agent", []string{"read"}, 1*time.Hour)
 
 	ctx := context.Background()
 	identity, err := client.ValidateIdentity(ctx, "spiffe://mock.local/workload/test-agent")

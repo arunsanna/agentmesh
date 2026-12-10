@@ -243,7 +243,7 @@ func (e *Engine) StartWatching() error {
 
 	// Watch the policy directory
 	if err := watcher.Add(e.policyDir); err != nil {
-		watcher.Close()
+		_ = watcher.Close()
 		return fmt.Errorf("failed to watch directory %s: %w", e.policyDir, err)
 	}
 
@@ -346,7 +346,7 @@ func (e *Engine) StopWatching() {
 		}
 	}
 	if e.watcher != nil {
-		e.watcher.Close()
+		_ = e.watcher.Close()
 		e.watcher = nil
 	}
 }
