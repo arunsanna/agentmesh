@@ -77,6 +77,16 @@ See [docs/THREAT-MODEL.md](THREAT-MODEL.md) for full threat model.
 | Fail-Closed Mode     | Deny by default when policies unavailable |
 | Metrics Sanitization | Prevents cardinality explosion attacks    |
 
+## Caller authentication
+
+By default the proxy cannot tell callers apart: policy sees the proxy's own identity. With `--mtls` the listener requires mutual TLS and the caller's identity comes from its client certificate.
+
+- **Identity**: the certificate must carry exactly one URI SAN, a valid SPIFFE ID. That ID (with its trust domain and workload id, attested) is what policy receives for every message on the connection, in both directions, so each agent is matched against its own rule in the registry. The user binding lookup, gateway agent tracking and log lines use it too.
+- **Trust**: the server certificate and the client trust bundle come from the SPIFFE Workload API (`--spiffe-socket`) or from files (`--mtls-cert-file`, `--mtls-key-file`, `--mtls-client-ca-file`). `--mtls-trust-domain` limits callers to one trust domain.
+- **Refusal**: a client with no certificate, a certificate from an untrusted authority, one without exactly one SPIFFE URI SAN, or one from another trust domain is refused at the handshake. Nothing it sends reaches policy or the upstream. The refusal is logged without certificate contents and counted in `agentmesh_mtls_refused_total`.
+- **Gateway mode** refuses to start unless `--mtls` is set or `--insecure-no-mtls` is given; the latter logs a warning and leaves callers unauthenticated.
+- Mutual TLS is off by default; with it off the listener is plain TCP as before. Certificate files are loaded once, so rotate them by restarting the proxy.
+
 ## How the proxy treats messages
 
 - **Framing**: the proxy reads one complete JSON object or array at a time, in both directions, so message boundaries do not depend on TCP reads. A message larger than `--max-message-size` is rejected, and the connection is closed because the stream cannot be resynchronized.

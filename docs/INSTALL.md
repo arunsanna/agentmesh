@@ -68,8 +68,16 @@ kubectl get pods -l app=agentmesh
 | `--max-message-size` | `1048576` | Maximum size in bytes of one JSON-RPC message; larger messages are rejected |
 | `--mode` | `sidecar` | Deployment mode: sidecar or gateway |
 | `--max-agents` | `100` | Max concurrent agents (gateway mode) |
+| `--mtls` | `false` | Require mutual TLS on the proxy listener; the caller's SPIFFE ID becomes the identity policy sees. Required in gateway mode |
+| `--mtls-cert-file` | (empty) | Server certificate (PEM) for mutual TLS without SPIRE; give together with `--mtls-key-file` and `--mtls-client-ca-file` |
+| `--mtls-key-file` | (empty) | Server private key (PEM) for `--mtls-cert-file` |
+| `--mtls-client-ca-file` | (empty) | Trust bundle (PEM) of the authorities whose client certificates are accepted |
+| `--mtls-trust-domain` | (empty) | Only accept callers from this SPIFFE trust domain |
+| `--insecure-no-mtls` | `false` | Allow gateway mode without mutual TLS (callers are not authenticated; logs a warning) |
 | `--watch-policies` | `true` | Enable policy hot-reload |
 | `--log-level` | `info` | Log level (debug, info, warn, error) |
+
+Without `--mtls-cert-file`, `--mtls-key-file` and `--mtls-client-ca-file`, `--mtls` takes the server certificate and trust bundle from the SPIFFE Workload API at `--spiffe-socket`. Certificate files are read once at start-up.
 
 ## Verification
 
