@@ -65,6 +65,7 @@ kubectl get pods -l app=agentmesh
 | `--spiffe-socket` | (empty) | SPIFFE workload API socket |
 | `--require-spiffe` | `false` | Require SPIFFE identity (fail-closed) |
 | `--request-timeout` | `30s` | Request timeout (slowloris protection) |
+| `--max-message-size` | `1048576` | Maximum size in bytes of one JSON-RPC message; larger messages are rejected |
 | `--mode` | `sidecar` | Deployment mode: sidecar or gateway |
 | `--max-agents` | `100` | Max concurrent agents (gateway mode) |
 | `--watch-policies` | `true` | Enable policy hot-reload |
