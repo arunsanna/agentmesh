@@ -1,0 +1,54 @@
+# Container-only quick start: the proxy, a mock MCP tool server and a demo client.
+# See docs/QUICKSTART.md.
+name: agentmesh-quickstart
+
+services:
+  mock-mcp-server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mock
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8080"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  agentmesh:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    # With no SPIFFE socket the proxy uses the mock identity
+    # spiffe://mock.local/mock/agent, which the quick start registry trusts.
+    # The proxy waits up to about 10 seconds for the socket before it falls back.
+    entrypoint: ["/usr/local/bin/agentmesh"]
+    command:
+      - --listen=:9090
+      - --upstream=mock-mcp-server:8080
+      - --policies=/policies/rego
+      - --registry=/etc/agentmesh/registry.json
+      - --spiffe-socket=unix:///nonexistent/spire.sock
+    volumes:
+      - ../test/quickstart/registry.json:/etc/agentmesh/registry.json:ro
+    depends_on:
+      mock-mcp-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "9090"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+      start_period: 5s
+
+  # Not started by "up"; run it with: docker compose -f docker/docker-compose.yaml run --rm demo
+  demo:
+    profiles: ["demo"]
+    image: alpine:3.20
+    command: ["sh", "/demo/demo.sh"]
+    environment:
+      PROXY_HOST: agentmesh
+      PROXY_PORT: "9090"
+    volumes:
+      - ../test/quickstart/demo.sh:/demo/demo.sh:ro
+    depends_on:
+      agentmesh:
+        condition: service_healthy
