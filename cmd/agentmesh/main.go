@@ -13,6 +13,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/arunsanna/agentmesh/pkg/admin"
 	"github.com/arunsanna/agentmesh/pkg/identity"
 	"github.com/arunsanna/agentmesh/pkg/metrics"
 	"github.com/arunsanna/agentmesh/pkg/parser"
@@ -69,6 +70,9 @@ func main() {
 	maxAgents := flag.Int("max-agents", 100, "Maximum concurrent agents (gateway mode only)")
 	requireSpiffe := flag.Bool("require-spiffe", false, "Require SPIFFE identity (recommended for gateway mode, fail-closed)")
 	requestTimeout := flag.Duration("request-timeout", 30*time.Second, "Timeout for individual requests (prevents slowloris)")
+	registryPath := flag.String("registry", "", "Path to the agent registry JSON file (empty uses the built-in sample agents)")
+	adminAddr := flag.String("admin", "", "Admin console listen address, e.g. 9443 (loopback) or 0.0.0.0:9443; empty disables it")
+	adminTokenFile := flag.String("admin-token-file", "", "File holding the admin bearer token (or set AGENTMESH_ADMIN_TOKEN)")
 	flag.Parse()
 
 	if *showVersion {
@@ -156,6 +160,13 @@ func main() {
 			defer policyEngine.StopWatching()
 		}
 	}
+
+	// Load the agent registry and, if enabled, start the admin console
+	stopAdmin, err := admin.Configure(admin.Options{RegistryPath: *registryPath, Addr: *adminAddr, TokenFile: *adminTokenFile}, policyEngine)
+	if err != nil {
+		log.Fatal().Err(err).Msg("Failed to configure agent registry or admin console")
+	}
+	defer stopAdmin()
 
 	// Create MCP parser
 	mcpParser := parser.NewMCPParser()
