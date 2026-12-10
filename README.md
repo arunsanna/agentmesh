@@ -79,7 +79,7 @@ Configuration is by command-line flag. Run `agentmesh --help` for the full list.
 | `--max-agents` | `100` | Concurrent agents (gateway mode) |
 | `--max-message-size` | 1 MiB | Largest accepted JSON-RPC message |
 | `--request-timeout` | `30s` | Timeout for individual requests |
-| `--registry` | none | Agent registry JSON file |
+| `--registry` | built-in sample agents | Agent registry JSON file |
 | `--admin`, `--admin-token-file` | off | Management console address and token file |
 | `--spiffe-socket` | none | SPIFFE Workload API socket |
 | `--require-spiffe` | `false` | Fail closed without a SPIFFE identity |

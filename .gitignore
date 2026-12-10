@@ -162,6 +162,7 @@ deploy/helm/*.tgz
 # Local build output from the Makefile
 /agentmesh
 /mock_server
+demo.out
 
 # Console (Node build)
 node_modules/

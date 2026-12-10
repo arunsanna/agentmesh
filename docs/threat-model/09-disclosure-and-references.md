@@ -14,7 +14,7 @@ If you discover a vulnerability in AgentMesh:
 
 ### 9.2 Response Timeline
 
-- **Acknowledgement**: Within 24 hours
+- **Acknowledgement**: Within 48 hours
 - **Triage**: Within 72 hours
 - **Fix**: Within 7 days (critical), 30 days (high), 90 days (medium/low)
 - **Disclosure**: 90-day coordinated disclosure window
