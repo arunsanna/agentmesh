@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --primary: 221 83% 45%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 214 32% 93%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 214 32% 94%;
+    --muted-foreground: 215 19% 35%;
+    --accent: 214 32% 91%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 72% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 24% 84%;
+    --input: 214 20% 70%;
+    --ring: 221 83% 45%;
+    --allow: 142 64% 90%;
+    --allow-foreground: 142 72% 20%;
+    --block: 0 86% 94%;
+    --block-foreground: 0 72% 32%;
+  }
+  .dark {
+    --background: 222 47% 7%;
+    --foreground: 210 40% 96%;
+    --card: 222 40% 11%;
+    --card-foreground: 210 40% 96%;
+    --primary: 213 94% 68%;
+    --primary-foreground: 222 47% 8%;
+    --secondary: 217 28% 18%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 217 28% 16%;
+    --muted-foreground: 215 20% 72%;
+    --accent: 217 28% 20%;
+    --accent-foreground: 210 40% 96%;
+    --destructive: 0 80% 62%;
+    --destructive-foreground: 222 47% 8%;
+    --border: 217 24% 24%;
+    --input: 217 20% 38%;
+    --ring: 213 94% 68%;
+    --allow: 142 45% 17%;
+    --allow-foreground: 142 70% 78%;
+    --block: 0 50% 19%;
+    --block-foreground: 0 90% 82%;
+  }
+  * { @apply border-border; }
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  code, pre, .font-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+}

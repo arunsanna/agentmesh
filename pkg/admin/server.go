@@ -11,7 +11,10 @@ import (
 	"github.com/arunsanna/agentmesh/pkg/registry"
 )
 
-//go:embed web
+// static holds the console. dist/ is the output of the Node build and is not
+// committed; fallback.html is the committed page used when it is absent.
+//
+//go:embed all:static
 var webFS embed.FS
 
 // Store is the registry operations the API needs (implemented by registry.Store).
@@ -34,9 +37,12 @@ const maxBody = 64 << 10
 // Handler builds the admin HTTP handler. Every /api/ route requires the bearer
 // token. Only the static console shell (no data) is served without it, so the
 // login screen can load.
-func Handler(token string, store Store, files PolicyFiles) http.Handler {
+func Handler(token string, store Store, files PolicyFiles, opts ...Option) http.Handler {
 	api := http.NewServeMux()
 	a := &handlers{store: store, files: files}
+	for _, o := range opts {
+		o(a)
+	}
 	api.HandleFunc("GET /api/agents", a.listOrGet)
 	api.HandleFunc("POST /api/agents", a.create)
 	api.HandleFunc("PUT /api/agents", a.update)
@@ -44,26 +50,42 @@ func Handler(token string, store Store, files PolicyFiles) http.Handler {
 	api.HandleFunc("GET /api/default-policy", a.getDefault)
 	api.HandleFunc("PUT /api/default-policy", a.setDefault)
 	api.HandleFunc("GET /api/policy-files", a.policyFiles)
+	api.HandleFunc("GET /api/info", a.info)
+	api.HandleFunc("POST /api/evaluate", a.evaluate)
 	api.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, http.StatusNotFound, "no such route")
 	})
 
-	sub, _ := fs.Sub(webFS, "web")
-	static := http.FileServerFS(sub)
-
 	mux := http.NewServeMux()
 	mux.Handle("/api/", requireToken(token, api))
-	mux.Handle("GET /{$}", static)
-	mux.Handle("GET /app.js", static)
-	mux.Handle("GET /style.css", static)
+	mountStatic(mux)
 	return secure(mux)
+}
+
+// mountStatic serves the built console from static/dist when it was embedded,
+// and otherwise the small fallback page at /. Neither holds any data.
+func mountStatic(mux *http.ServeMux) {
+	root, _ := fs.Sub(webFS, "static")
+	if _, err := fs.Stat(root, "dist/index.html"); err == nil {
+		dist, _ := fs.Sub(root, "dist")
+		files := http.FileServerFS(dist)
+		mux.Handle("GET /{$}", files)
+		mux.Handle("GET /assets/", files)
+		mux.Handle("GET /favicon.svg", files)
+		return
+	}
+	page, _ := fs.ReadFile(root, "fallback.html")
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write(page)
+	})
 }
 
 // secure adds headers that keep the console self-contained and uncached.
 func secure(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		hd := w.Header()
-		hd.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+		hd.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 		hd.Set("X-Content-Type-Options", "nosniff")
 		hd.Set("X-Frame-Options", "DENY")
 		hd.Set("Referrer-Policy", "no-referrer")

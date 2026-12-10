@@ -59,6 +59,34 @@ jobs:
         with:
           version: v2.16.0
 
+  web:
+    name: Console (Node)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pkg/admin/web
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: pkg/admin/web/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build (runs the unit tests first)
+        run: npm run build
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
   build:
     name: Build
     runs-on: ubuntu-latest

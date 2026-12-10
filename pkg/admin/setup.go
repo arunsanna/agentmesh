@@ -62,7 +62,7 @@ func Configure(opts Options, engine *policy.Engine) (func(), error) {
 	}
 
 	store := registry.NewStore(opts.RegistryPath, reg, engine)
-	srv := NewServer(addr, Handler(token, store, engine))
+	srv := NewServer(addr, Handler(token, store, engine, WithEvaluator(engine)))
 	go func() {
 		if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Error().Err(err).Msg("Admin console stopped")

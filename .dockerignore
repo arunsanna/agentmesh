@@ -1,0 +1,5 @@
+.git
+.github
+**/node_modules
+pkg/admin/static/dist
+agents
