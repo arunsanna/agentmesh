@@ -10,40 +10,16 @@ package agentmesh.authz
 
 import rego.v1
 
-# Agent-specific tool allowlists based on SPIFFE ID
-# Each agent type has a defined set of tools they can use
-agent_tools := {
-    # Trading agent can only use financial tools
-    "spiffe://agentmesh.io/ns/agentmesh-eval/sa/agent-trading": {
-        "allowed_tools": ["get_stock_price", "execute_trade", "portfolio_query", "market_data"],
-        "blocked_tools": ["send_email", "read_file", "execute_command"],
-        "max_trade_value": 100000
-    },
-    # Email agent can only use communication tools
-    "spiffe://agentmesh.io/ns/agentmesh-eval/sa/agent-email": {
-        "allowed_tools": ["send_email", "read_inbox", "compose_draft", "list_contacts"],
-        "blocked_tools": ["execute_trade", "database_query", "execute_command"],
-        "max_recipients": 10
-    },
-    # Research agent has read-only access
-    "spiffe://agentmesh.io/ns/agentmesh-eval/sa/agent-research": {
-        "allowed_tools": ["web_search", "read_file", "database_query", "summarize_text"],
-        "blocked_tools": ["execute_command", "execute_trade", "send_email", "write_file"],
-        "read_only": true
-    },
-    # Test agent for evaluation - has broad access to test policies
-    "spiffe://agentmesh.io/agent/test-agent": {
-        "allowed_tools": [],  # Empty means no specific allowlist, use default_allowed_tools
-        "blocked_tools": ["execute_command", "rm_rf", "drop_table"],  # Only block dangerous operations
-        "test_mode": true
-    }
-}
+# Per-agent rules come from the agent registry, which the proxy loads as OPA
+# data (data.agentmesh_registry). See docs/ADMIN-CONSOLE.md for the format.
+#   agents:               map of SPIFFE ID -> rule (allowed_tools, blocked_tools,
+#                         max_trade_value, max_recipients, read_only)
+#   default_agent_policy: rule for identities that are not registered
+#   trusted_domain:       required SPIFFE ID prefix, e.g. spiffe://agentmesh.io/
+agent_tools := data.agentmesh_registry.agents
 
-# Default policy for unknown identities - deny all except basic tools
-default_agent_policy := {
-    "allowed_tools": [],
-    "blocked_tools": ["execute_command", "execute_trade", "send_email", "database_query"]
-}
+# Default policy for unknown identities
+default_agent_policy := data.agentmesh_registry.default_agent_policy
 
 # Get the policy for the current agent based on SPIFFE ID
 get_agent_policy := policy if {
@@ -114,8 +90,21 @@ deny contains msg if {
 deny contains msg if {
     input.method == "tools/call"
     spiffe_id := input.identity.spiffe_id
-    not startswith(spiffe_id, "spiffe://agentmesh.io/")
+    not startswith(spiffe_id, data.agentmesh_registry.trusted_domain)
     msg := sprintf("Identity '%s' is from untrusted domain", [spiffe_id])
+}
+
+# Fail closed if the agent registry was not loaded as data
+deny contains msg if {
+    input.method == "tools/call"
+    not registry_loaded
+    msg := "Agent registry not loaded - denying (fail closed)"
+}
+
+registry_loaded if {
+    is_object(data.agentmesh_registry.agents)
+    is_object(data.agentmesh_registry.default_agent_policy)
+    is_string(data.agentmesh_registry.trusted_domain)
 }
 
 # Audit log for identity-based decisions

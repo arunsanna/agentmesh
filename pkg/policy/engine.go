@@ -11,8 +11,10 @@ import (
 	"time"
 
 	"github.com/arunsanna/agentmesh/pkg/parser"
+	"github.com/arunsanna/agentmesh/pkg/registry"
 	"github.com/fsnotify/fsnotify"
 	"github.com/open-policy-agent/opa/rego"
+	"github.com/open-policy-agent/opa/v1/storage/inmem"
 	"github.com/rs/zerolog/log"
 )
 
@@ -22,6 +24,7 @@ type ReloadCallback func(success bool, err error)
 // Engine is the OPA policy engine with hot-reload support
 type Engine struct {
 	mu           sync.RWMutex
+	loadMu       sync.Mutex
 	query        rego.PreparedEvalQuery
 	policies     map[string]string
 	policyDir    string
@@ -31,6 +34,7 @@ type Engine struct {
 	reloadCount  int
 	lastReload   time.Time
 	debounceTime time.Duration
+	data         map[string]interface{} // OPA data (the agent registry)
 }
 
 // Decision represents a policy decision
@@ -50,6 +54,14 @@ func NewEngine(policyDir string) (*Engine, error) {
 		debounceTime: 500 * time.Millisecond,
 	}
 
+	// Built-in registry data keeps the behaviour of the shipped sample agents
+	// until a registry is supplied with SetRegistry.
+	data, err := registry.Default().Data()
+	if err != nil {
+		return nil, err
+	}
+	engine.data = data
+
 	if err := engine.loadPolicies(); err != nil {
 		return nil, err
 	}
@@ -59,6 +71,24 @@ func NewEngine(policyDir string) (*Engine, error) {
 
 // loadPolicies loads all .rego files from the policy directory
 func (e *Engine) loadPolicies() error {
+	// loadMu serialises reloads so a file-watch reload cannot swap in stale data.
+	e.loadMu.Lock()
+	defer e.loadMu.Unlock()
+	e.mu.RLock()
+	data := e.data
+	e.mu.RUnlock()
+	return e.compileAndSwap(data)
+}
+
+// loadPoliciesWith compiles the policy files together with the given data and,
+// only if that succeeds, makes the result the one in force.
+func (e *Engine) loadPoliciesWith(data map[string]interface{}) error {
+	e.loadMu.Lock()
+	defer e.loadMu.Unlock()
+	return e.compileAndSwap(data)
+}
+
+func (e *Engine) compileAndSwap(data map[string]interface{}) error {
 	policies := make(map[string]string)
 
 	// Load all .rego files from directory
@@ -102,6 +132,7 @@ func (e *Engine) loadPolicies() error {
 	// Build OPA options
 	opts := []func(*rego.Rego){
 		rego.Query("data.agentmesh.authz"),
+		rego.Store(inmem.NewFromObject(data)),
 	}
 	for name, content := range policies {
 		opts = append(opts, rego.Module(name, content))
@@ -116,6 +147,7 @@ func (e *Engine) loadPolicies() error {
 	e.mu.Lock()
 	e.query = query
 	e.policies = policies
+	e.data = data
 	e.lastReload = time.Now()
 	e.mu.Unlock()
 
