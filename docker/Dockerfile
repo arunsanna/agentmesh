@@ -68,7 +68,7 @@ EXPOSE 9090
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget --no-verbose --tries=1 --spider http://localhost:9090/health || exit 1
+    CMD wget --no-verbose --tries=1 --spider http://localhost:9091/health || exit 1
 
 # Entrypoint
 ENTRYPOINT ["/usr/local/bin/agentmesh"]
