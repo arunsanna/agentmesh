@@ -16,7 +16,7 @@ func TestNewEngine(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	// Write a simple policy
 	policy := `
@@ -60,7 +60,7 @@ func TestEvaluateAllows(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	// Write a policy that allows all with proper structure
 	// Using conditional rule with `if true` for Rego v1 compatibility
@@ -103,7 +103,7 @@ func TestEvaluateDenies(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	// Write a policy that denies all
 	policy := `package agentmesh.authz
@@ -145,7 +145,7 @@ func TestReload(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	// Write initial policy
 	policy1 := `
@@ -192,7 +192,7 @@ func TestOnReload(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	policy := `
 package agentmesh.authz
@@ -219,7 +219,7 @@ default authz := {"allow": true, "reason": "allowed"}
 	})
 
 	// Trigger reload
-	engine.Reload("")
+	_ = engine.Reload("")
 
 	if !callbackCalled {
 		t.Error("Reload callback was not called")
@@ -231,7 +231,7 @@ func TestStats(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	policy := `
 package agentmesh.authz
@@ -272,7 +272,7 @@ func TestStartWatching(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	policy := `
 package agentmesh.authz
@@ -309,7 +309,7 @@ func TestStopWatching(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp dir: %v", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	policy := `
 package agentmesh.authz
@@ -326,7 +326,7 @@ default authz := {"allow": true, "reason": "allowed"}
 		t.Fatalf("NewEngine failed: %v", err)
 	}
 
-	engine.StartWatching()
+	_ = engine.StartWatching()
 	engine.StopWatching()
 
 	// Should not panic on double stop
