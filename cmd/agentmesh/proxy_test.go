@@ -113,24 +113,33 @@ func TestResponsesAreInspected(t *testing.T) {
 	}
 }
 
-// Acceptance 3: an upstream response that cannot be parsed is not forwarded.
+// Acceptance 3: an upstream message that cannot be parsed is not forwarded.
+// Every case runs: each one is the answer to its own ping.
 func TestUnparseableUpstreamResponseIsNotForwarded(t *testing.T) {
-	up := newFakeUpstream(t, func(msg string) string {
-		if strings.Contains(msg, `"id":1`) {
-			return `{"jsonrpc":"2.0","id":1,"result":` // truncated, then more
-		}
-		return `{"jsonrpc":"1.0","id":3,"result":{"secret":"x"}}`
-	})
-	addr := startProxy(t, up.ln.Addr().String(), defaultMaxMessageSize)
-	c := dial(t, addr)
-
-	c.send(t, `{"jsonrpc":"2.0","id":3,"method":"ping"}`)
-	reply := c.next(t)
-	if code, ok := errorCode(reply); !ok || code != codeInvalidRequest {
-		t.Fatalf("bad-version response must become an error, got %v", reply)
+	cases := map[string]string{
+		"bad version":   `{"jsonrpc":"1.0","id":1,"result":{"secret":"x"}}`,
+		"invalid json":  `{"jsonrpc":"2.0","id":1,"result":}`,
+		"not an object": `["x"]`,
 	}
-	if reply["result"] != nil {
-		t.Fatal("unparseable response must not be forwarded")
+	for name, bad := range cases {
+		t.Run(name, func(t *testing.T) {
+			up := newFakeUpstream(t, func(string) string { return bad })
+			addr := startProxy(t, up.ln.Addr().String(), defaultMaxMessageSize)
+			c := dial(t, addr)
+
+			before := rejectedCount("upstream", "unparseable")
+			c.send(t, `{"jsonrpc":"2.0","id":1,"method":"ping"}`)
+			reply := c.next(t)
+			if code, ok := errorCode(reply); !ok || code != codeInvalidRequest {
+				t.Fatalf("expected JSON-RPC error %d, got %v", codeInvalidRequest, reply)
+			}
+			if reply["result"] != nil {
+				t.Fatal("unparseable response must not be forwarded")
+			}
+			if got := rejectedCount("upstream", "unparseable"); got != before+1 {
+				t.Fatalf("rejected counter = %v, want %v", got, before+1)
+			}
+		})
 	}
 }
 
