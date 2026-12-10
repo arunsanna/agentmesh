@@ -87,5 +87,5 @@ docker compose -f docker/docker-compose.yaml logs agentmesh
   web console. The console is off by default and needs a registry file and a token.
 - [INSTALL.md](INSTALL.md): install the proxy outside this demo.
 - [DEVELOPMENT.md](DEVELOPMENT.md): run the tests, lint and builds in containers.
-- [SECURITY.md](SECURITY.md) and [THREAT-MODEL.md](THREAT-MODEL.md): what the
+- [SECURITY.md](../SECURITY.md) and [THREAT-MODEL.md](THREAT-MODEL.md): what the
   proxy does and does not protect against.
