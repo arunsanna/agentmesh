@@ -76,3 +76,11 @@ See [docs/THREAT-MODEL.md](THREAT-MODEL.md) for full threat model.
 | Request Timeout      | Slowloris DoS protection                  |
 | Fail-Closed Mode     | Deny by default when policies unavailable |
 | Metrics Sanitization | Prevents cardinality explosion attacks    |
+
+## How the proxy treats messages
+
+- **Framing**: the proxy reads one complete JSON object or array at a time, in both directions, so message boundaries do not depend on TCP reads. A message larger than `--max-message-size` is rejected, and the connection is closed because the stream cannot be resynchronized.
+- **Client messages**: every message that parses is evaluated by the policy engine before it is forwarded, whatever its method, with the identity context attached. A deny or an evaluation error blocks it. A denied request gets a JSON-RPC error carrying its id; a denied notification (no id) gets no reply.
+- **Rejected input**: a message the parser rejects (invalid JSON, wrong JSON-RPC version, bad method, invalid `tools/call` params, a batch array) is never forwarded. The client gets a JSON-RPC error with id null, and the event is logged and counted in `agentmesh_messages_rejected_total`.
+- **Upstream messages**: responses are evaluated with method `response/inspect`. A blocked response is replaced by a JSON-RPC error that carries the original response id. Requests and notifications the upstream sends are evaluated like client messages. An upstream message that cannot be parsed is not forwarded.
+- **Connections**: each client connection has its own upstream connection, which is never shared or reused. Both directions are closed before the connection ends.
