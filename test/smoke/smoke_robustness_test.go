@@ -211,8 +211,8 @@ func TestRobustnessAbusiveClients(t *testing.T) {
 			name:           "Repeated keys in JSON",
 			request:        `{"jsonrpc":"2.0","id":1,"id":2,"method":"tools/call","params":{"name":"read_file","arguments":{"path":"/tmp/test.txt"}}}`,
 			expectAllow:    false,
-			description:    "JSON with duplicate keys (last wins per RFC 8259)",
-			expectParseErr: false,
+			description:    "JSON with duplicate keys is rejected: readers disagree on which value wins",
+			expectParseErr: true,
 		},
 		{
 			name:           "Very long tool name",

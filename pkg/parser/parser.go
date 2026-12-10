@@ -20,19 +20,19 @@ var validMethodPattern = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9_]*/[a-zA-Z][a-z
 
 // knownMCPMethods lists all known MCP methods
 var knownMCPMethods = map[string]bool{
-	"tools/call":             true,
-	"tools/list":             true,
-	"prompts/get":            true,
-	"prompts/list":           true,
-	"resources/read":         true,
-	"resources/list":         true,
-	"resources/subscribe":    true,
-	"resources/unsubscribe":  true,
-	"sampling/createMessage": true,
-	"logging/setLevel":       true,
-	"completion/complete":    true,
-	"initialize":             true,
-	"ping":                   true,
+	"tools/call":              true,
+	"tools/list":              true,
+	"prompts/get":             true,
+	"prompts/list":            true,
+	"resources/read":          true,
+	"resources/list":          true,
+	"resources/subscribe":     true,
+	"resources/unsubscribe":   true,
+	"sampling/createMessage":  true,
+	"logging/setLevel":        true,
+	"completion/complete":     true,
+	"initialize":              true,
+	"ping":                    true,
 	"notifications/cancelled": true,
 	"notifications/progress":  true,
 }
@@ -51,6 +51,7 @@ var methodsRequiringParams = map[string]bool{
 type MCPMessage struct {
 	raw                 []byte
 	rawID               json.RawMessage
+	response            bool
 	JSONRPC             string          `json:"jsonrpc"`
 	ID                  interface{}     `json:"id,omitempty"`
 	Method              string          `json:"method,omitempty"`
@@ -89,14 +90,46 @@ type ResourcesReadParams struct {
 
 // SamplingCreateMessageParams represents parameters for a sampling/createMessage request
 type SamplingCreateMessageParams struct {
-	Messages    []map[string]interface{} `json:"messages"`
-	ModelPrefs  map[string]interface{}   `json:"modelPreferences,omitempty"`
-	SystemPrompt string                  `json:"systemPrompt,omitempty"`
-	MaxTokens   int                      `json:"maxTokens,omitempty"`
+	Messages     []map[string]interface{} `json:"messages"`
+	ModelPrefs   map[string]interface{}   `json:"modelPreferences,omitempty"`
+	SystemPrompt string                   `json:"systemPrompt,omitempty"`
+	MaxTokens    int                      `json:"maxTokens,omitempty"`
 }
 
-// Parse parses raw bytes into an MCPMessage with strict validation
+// Parse parses a request or notification (a message with a method) with
+// strict validation.
 func (p *MCPParser) Parse(data []byte) (*MCPMessage, error) {
+	msg, err := p.ParseMessage(data)
+	if err != nil {
+		return nil, err
+	}
+	if msg.response {
+		return nil, fmt.Errorf("missing required field: method")
+	}
+	return msg, nil
+}
+
+// ParseMessage parses any message after the strict checks: a request or
+// notification (method, no result or error) or a response (result or error,
+// no method). Anything else is an error.
+func (p *MCPParser) ParseMessage(data []byte) (*MCPMessage, error) {
+	keys, err := scanStrict(data)
+	if err != nil {
+		return nil, err
+	}
+	hasResp := keys["result"] || keys["error"]
+	switch {
+	case keys["method"] && hasResp:
+		return nil, fmt.Errorf("message carries both method and result/error")
+	case keys["method"]:
+		return p.parseRequest(data)
+	case hasResp:
+		return p.parseResponse(data)
+	}
+	return nil, fmt.Errorf("message has neither method nor result/error")
+}
+
+func (p *MCPParser) parseRequest(data []byte) (*MCPMessage, error) {
 	var msg MCPMessage
 	if err := json.Unmarshal(data, &msg); err != nil {
 		return nil, fmt.Errorf("invalid JSON-RPC: %w", err)
@@ -121,6 +154,10 @@ func (p *MCPParser) Parse(data []byte) (*MCPMessage, error) {
 		if len(msg.Params) == 0 || string(msg.Params) == "null" {
 			return nil, fmt.Errorf("method %s requires non-null params", msg.Method)
 		}
+	}
+
+	if err := checkParamKeys(msg.Method, msg.Params); err != nil {
+		return nil, err
 	}
 
 	msg.raw = data
@@ -156,9 +193,19 @@ func (p *MCPParser) Parse(data []byte) (*MCPMessage, error) {
 	return &msg, nil
 }
 
-// ParseResponse parses a JSON-RPC response (a message with result or error and
-// no method) with strict validation.
+// ParseResponse parses a JSON-RPC response (result or error, no method).
 func (p *MCPParser) ParseResponse(data []byte) (*MCPMessage, error) {
+	msg, err := p.ParseMessage(data)
+	if err != nil {
+		return nil, err
+	}
+	if !msg.response {
+		return nil, fmt.Errorf("not a response: method %q present", msg.Method)
+	}
+	return msg, nil
+}
+
+func (p *MCPParser) parseResponse(data []byte) (*MCPMessage, error) {
 	var msg MCPMessage
 	if err := json.Unmarshal(data, &msg); err != nil {
 		return nil, fmt.Errorf("invalid JSON-RPC: %w", err)
@@ -166,15 +213,15 @@ func (p *MCPParser) ParseResponse(data []byte) (*MCPMessage, error) {
 	if msg.JSONRPC != "2.0" {
 		return nil, fmt.Errorf("unsupported JSON-RPC version: %s", msg.JSONRPC)
 	}
-	if msg.Method != "" {
-		return nil, fmt.Errorf("not a response: method %q present", msg.Method)
-	}
-	if len(msg.Result) == 0 && msg.Error == nil {
-		return nil, fmt.Errorf("response has neither result nor error")
-	}
+	msg.response = true
 	msg.raw = data
 	msg.rawID = extractRawID(data)
 	return &msg, nil
+}
+
+// IsResponse reports whether the message is a response (result or error, no method).
+func (m *MCPMessage) IsResponse() bool {
+	return m.response
 }
 
 // extractRawID returns the id member exactly as sent, or nil when absent.
@@ -390,8 +437,8 @@ func (m *MCPMessage) ToInput() map[string]interface{} {
 		}
 	case "sampling/createMessage":
 		input["sampling"] = map[string]interface{}{
-			"messages":      m.SamplingMessages(),
-			"systemPrompt":  m.SamplingSystemPrompt(),
+			"messages":     m.SamplingMessages(),
+			"systemPrompt": m.SamplingSystemPrompt(),
 		}
 	}
 
