@@ -1,5 +1,5 @@
 # Build stage
-FROM golang:1.22-alpine AS builder
+FROM golang:1.24-alpine AS builder
 
 WORKDIR /app
 
@@ -13,7 +13,7 @@ RUN go mod download
 # Copy source code
 COPY . .
 
-# Tidy modules for Go 1.22 compatibility
+# Tidy modules
 RUN go mod tidy
 
 # Build binary with version info
