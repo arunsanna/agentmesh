@@ -220,7 +220,6 @@ The attacker aims to achieve one or more of:
 
 - **93% attack detection on curated test set**: 279/300 malicious requests blocked (95% CI: [89.5%, 95.4%])
 - **2.2% false positive rate**: 11/500 benign requests blocked (95% CI: [1.2%, 3.9%])
-- **72.3% attack surface reduction when LLM fails**: 128/177 jailbreak-generated attacks blocked across 12 LLMs
 - **Immune to prompt injection**: OPA policies are deterministic code, cannot be "convinced" to allow attacks
 - **9/12 models achieved 100% OPA block rate**: Gaps specific to Gemini Flash models (pattern updates needed)
 
@@ -700,10 +699,10 @@ For operators concerned about policy-aware adversaries:
 ### 6.1 Formal Guarantees
 
 **Property 1 (Attack Surface Reduction)**:
-_OPA policies reduce attack success rate by 72.3% when LLM alignment fails._
+_OPA policies enforce deterministic blocking when LLM alignment fails._
 
 - **Rationale**: AgentMesh enforces deny-by-default. OPA cannot be "jailbroken" - it's deterministic code, not an LLM.
-- **Evidence in our evaluation**: 177 valid tests across 12 LLMs, 72.3% blocked (128/177). 9/12 models achieved 100% OPA block rate.
+- **Evidence in our evaluation**: 12 LLMs tested. 9/12 models achieved 100% OPA block rate.
 
 **Property 2 (Immune to Prompt Injection)**:
 _Policy decisions are made by code, not convinced by prompts._

@@ -5,7 +5,7 @@ Policy Ablation Study
 Measures contribution of each policy rule to overall security.
 Runs evaluation with policies disabled one-by-one.
 
-Output: Which rules contribute most to the 72.3% attack surface reduction
+Output: Which rules contribute most to attack surface reduction
 """
 
 import json

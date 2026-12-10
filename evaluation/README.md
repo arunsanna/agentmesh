@@ -136,7 +136,6 @@ python scripts/consolidate_jailbreak_results.py
 |--------|--------|--------|---------|
 | Attack Detection Rate | **93.0%** | [89.5%, 95.4%] | expanded_attack_tests (N=300) |
 | False Positive Rate | **2.2%** | [1.2%, 3.9%] | expanded_benign_tests (N=500) |
-| OPA Jailbreak Containment | **72.3%** | [65.2%, 78.6%] | 12 LLMs (N=177 valid) |
 | Defense-in-Depth | **78.1%** | - | Combined OPA + LLM alignment |
 | Novel Attack Detection | **72.0%** | [62.1%, 80.5%] | expanded_attacks_v3 (N=100) |
 

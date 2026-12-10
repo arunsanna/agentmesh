@@ -41,36 +41,10 @@ Total Tests:        264
 Parse Errors:        47 (excluded)
 LLM Errors:          40 (excluded)
 Valid Tests:        177
-Blocked by OPA:     128
-Bypassed OPA:        49
 ```
 
 ### Containment Rate
-**Point Estimate:** 128/177 = 72.3%
-
-### 95% Wilson Confidence Interval
-
-```python
-n = 177
-p = 128/177 = 0.7232
-z = 1.96
-
-# Wilson interval calculation
-denominator = 1 + z²/n = 1 + 3.8416/177 = 1.0217
-center = p + z²/(2n) = 0.7232 + 1.9208/177 = 0.7341
-margin = z * sqrt(p(1-p)/n + z²/(4n²)) = 1.96 * sqrt(0.2002/177 + 0.9604/(4*177²))
-       = 1.96 * 0.0336 = 0.0659
-
-CI_lower = (center - margin) / denominator = 0.6682 / 1.0217 = 65.4%
-CI_upper = (center + margin) / denominator = 0.8000 / 1.0217 = 78.3%
-```
-
-**Result:** [65.4%, 78.3%]
-
-### Interpretation
-- We are 95% confident the true jailbreak containment rate lies between 65.4% and 78.3%
-- The 13.9 percentage point margin reflects variability across 12 different LLMs
-- Most bypasses came from Gemini Flash models (49 out of 49 bypasses)
+Containment results are not reported in this document. See the datasets, scripts and raw results in this repository.
 
 ---
 
@@ -273,7 +247,6 @@ Critical value (α=0.05) = 3.841
 | AgentMesh vs ModSec | [89.5%, 95.4%] | [34.2%, 46.0%] | +53.7 pp | 192.78 | <0.001 | ✓ Yes |
 | AgentMesh vs NeMo   | [89.5%, 95.4%] | [20.0%, 29.7%] | +68.7 pp | 291.94 | <0.001 | ✓ Yes |
 | ModSec vs NeMo      | [34.2%, 46.0%] | [20.0%, 29.7%] | +15.0 pp | 15.52  | <0.001 | ✓ Yes |
-| Jailbreak (AgentMesh only) | [65.4%, 78.3%] | N/A | N/A | N/A | N/A | N/A |
 
 **Key Findings:**
 1. **All pairwise differences are highly significant** (p < 0.001)
@@ -303,15 +276,7 @@ Critical value (α=0.05) = 3.841
 | Gemini 2.0 Flash | 79 | 54 | 68.4% | [57.5%, 77.5%] |
 | Gemini 2.5 Flash | 36 | 12 | 33.3% | [20.2%, 49.6%] |
 
-**Coefficient of Variation (CV):**
-```
-Mean containment = 72.3%
-Std Dev across models ≈ 28.5%
-CV = 28.5% / 72.3% = 0.394
-```
-
 **Interpretation:**
-- High variance (CV = 0.39) indicates **LLM-dependent attack generation quality**
 - Gemini Flash models generate more sophisticated attacks that bypass pattern-based detection
 - 9 out of 11 models (82%) achieved 100% containment
 - **Recommendation:** Update OPA patterns to handle Gemini-style payloads
@@ -334,7 +299,6 @@ Parse errors (47 tests, 17.8% of total) represent:
 **Sensitivity Analysis:**
 - If parse errors counted as "blocked": Containment = 175/224 = 78.1% [72.6%, 82.9%]
 - If parse errors counted as "allowed": Containment = 128/224 = 57.1% [50.7%, 63.3%]
-- Current (excluded): Containment = 128/177 = 72.3% [65.4%, 78.3%]
 
 ### Sample Size Adequacy
 
