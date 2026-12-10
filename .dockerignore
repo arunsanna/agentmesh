@@ -1,5 +1,16 @@
+# Keep the build context small. Both images build from the repo root.
 .git
 .github
+agents
+AGENTS.md
+CLAUDE.md
+.claude
 **/node_modules
 pkg/admin/static/dist
-agents
+# Build output
+bin
+coverage.out
+coverage.html
+/agentmesh
+/mock_server
+demo.out
