@@ -1,3 +1,13 @@
+# Console stage: builds the web console (needs only Docker, no local Node)
+FROM node:22-alpine AS web
+
+WORKDIR /web
+COPY pkg/admin/web/package.json pkg/admin/web/package-lock.json ./
+RUN npm ci
+COPY pkg/admin/web/ ./
+# The build writes to ../static/dist, which is /static/dist here.
+RUN npm run build
+
 # Build stage
 FROM golang:1.24-alpine AS builder
 
@@ -13,6 +23,9 @@ RUN go mod download
 # Copy source code
 COPY . .
 
+# Embed the console build in the binary (pkg/admin embeds static/dist)
+COPY --from=web /static/dist /app/pkg/admin/static/dist
+
 # Tidy modules
 RUN go mod tidy
 
@@ -20,7 +33,7 @@ RUN go mod tidy
 ARG VERSION=dev
 ARG BUILD_TIME=unknown
 RUN CGO_ENABLED=0 GOOS=linux go build \
-    -ldflags "-s -w -X main.version=${VERSION} -X main.buildTime=${BUILD_TIME}" \
+    -ldflags "-s -w -X main.version=${VERSION} -X main.buildTime=${BUILD_TIME} -X github.com/arunsanna/agentmesh/pkg/admin.Version=${VERSION}" \
     -o /agentmesh ./cmd/agentmesh/
 
 # Runtime stage
