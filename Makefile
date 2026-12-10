@@ -18,7 +18,7 @@ all: build
 build:
 	@echo "Building $(BINARY_NAME)..."
 	$(GO) build $(GOFLAGS) -ldflags "-X main.version=$(VERSION) -X main.buildTime=$(BUILD_TIME)" \
-		-o $(BUILD_DIR)/$(BINARY_NAME) cmd/agentmesh/main.go
+		-o $(BUILD_DIR)/$(BINARY_NAME) ./cmd/agentmesh
 	@echo "✓ Built $(BINARY_NAME)"
 
 # Build mock server for testing

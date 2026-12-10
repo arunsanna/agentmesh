@@ -54,6 +54,10 @@ type Metrics struct {
 	// Attack metrics
 	AttacksDetected *prometheus.CounterVec
 
+	// Messages rejected by the proxy before any policy decision (unparseable,
+	// oversize or badly framed), by direction and reason
+	MessagesRejected *prometheus.CounterVec
+
 	// Identity metrics
 	ActiveBindings  prometheus.Gauge
 	BindingsCreated prometheus.Counter
@@ -155,6 +159,14 @@ func newMetrics() *Metrics {
 				Help: "Total number of attacks detected",
 			},
 			[]string{"attack_type"},
+		),
+
+		MessagesRejected: promauto.NewCounterVec(
+			prometheus.CounterOpts{
+				Name: "agentmesh_messages_rejected_total",
+				Help: "Total number of messages rejected before policy evaluation",
+			},
+			[]string{"direction", "reason"},
 		),
 
 		ActiveBindings: promauto.NewGauge(
@@ -266,6 +278,12 @@ func (m *Metrics) RecordToolCall(tool string, allowed bool, reason string) {
 func (m *Metrics) RecordAttack(attackType string) {
 	sanitizedType := sanitizeLabel(attackType, false)
 	m.AttacksDetected.WithLabelValues(sanitizedType).Inc()
+}
+
+// RecordMessageRejected records a message dropped before policy evaluation.
+// direction is "client" or "upstream"; reason is a short fixed label.
+func (m *Metrics) RecordMessageRejected(direction, reason string) {
+	m.MessagesRejected.WithLabelValues(direction, reason).Inc()
 }
 
 // RecordPolicyReload records a policy reload

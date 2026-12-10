@@ -118,7 +118,7 @@ Tests validate this entire flow works correctly.
 
 ### 2. Identity Context Wiring
 ```go
-// In main.go (lines 448-463)
+// In cmd/agentmesh/check.go (identityContext)
 identityCtx := map[string]interface{}{
     "spiffe_id":    agentIdentity.SPIFFEID,
     "trust_domain": agentIdentity.TrustDomain,
@@ -134,7 +134,7 @@ spiffe_id := input.identity.spiffe_id
 ```
 
 Tests ensure this path is consistent across:
-- Main proxy code (`cmd/agentmesh/main.go`)
+- Main proxy code (`cmd/agentmesh/check.go`)
 - Policy engine (`pkg/policy/engine.go`)
 - OPA policies (`policies/rego/*.rego`)
 - Test expectations
@@ -297,7 +297,7 @@ Follow the pattern in `TestIdentityBasedAccess`:
 
 ## References
 
-- Main implementation: `cmd/agentmesh/main.go` (lines 420-536)
+- Main implementation: `cmd/agentmesh/` (`pump.go` forwarding loops, `check.go` policy evaluation, `framing.go` message framing)
 - Policy engine: `pkg/policy/engine.go` (lines 124-186)
 - Identity policies: `policies/rego/identity_based_access.rego`
 - Attack detection: `policies/rego/mcp_attacks.rego`

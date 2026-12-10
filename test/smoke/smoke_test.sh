@@ -48,7 +48,7 @@ log_info() {
 build_binaries() {
     log_info "Building AgentMesh..."
     cd "$(dirname "$0")/../.."
-    go build -o agentmesh cmd/agentmesh/main.go
+    go build -o agentmesh ./cmd/agentmesh
 
     log_info "Building mock MCP server..."
     go build -o mock_server ./cmd/mock-mcp-server
