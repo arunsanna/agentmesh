@@ -37,7 +37,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build \
     -o /agentmesh ./cmd/agentmesh/
 
 # Runtime stage
-FROM alpine:3.20
+FROM alpine:3.25
 
 # Install CA certificates for HTTPS
 RUN apk add --no-cache ca-certificates
