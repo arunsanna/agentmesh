@@ -50,6 +50,7 @@ var methodsRequiringParams = map[string]bool{
 // MCPMessage represents a parsed MCP JSON-RPC message
 type MCPMessage struct {
 	raw                 []byte
+	rawID               json.RawMessage
 	JSONRPC             string          `json:"jsonrpc"`
 	ID                  interface{}     `json:"id,omitempty"`
 	Method              string          `json:"method,omitempty"`
@@ -123,6 +124,7 @@ func (p *MCPParser) Parse(data []byte) (*MCPMessage, error) {
 	}
 
 	msg.raw = data
+	msg.rawID = extractRawID(data)
 
 	// Pre-parse method-specific params with strict type validation
 	if len(msg.Params) > 0 && string(msg.Params) != "null" {
@@ -152,6 +154,48 @@ func (p *MCPParser) Parse(data []byte) (*MCPMessage, error) {
 	}
 
 	return &msg, nil
+}
+
+// ParseResponse parses a JSON-RPC response (a message with result or error and
+// no method) with strict validation.
+func (p *MCPParser) ParseResponse(data []byte) (*MCPMessage, error) {
+	var msg MCPMessage
+	if err := json.Unmarshal(data, &msg); err != nil {
+		return nil, fmt.Errorf("invalid JSON-RPC: %w", err)
+	}
+	if msg.JSONRPC != "2.0" {
+		return nil, fmt.Errorf("unsupported JSON-RPC version: %s", msg.JSONRPC)
+	}
+	if msg.Method != "" {
+		return nil, fmt.Errorf("not a response: method %q present", msg.Method)
+	}
+	if len(msg.Result) == 0 && msg.Error == nil {
+		return nil, fmt.Errorf("response has neither result nor error")
+	}
+	msg.raw = data
+	msg.rawID = extractRawID(data)
+	return &msg, nil
+}
+
+// extractRawID returns the id member exactly as sent, or nil when absent.
+func extractRawID(data []byte) json.RawMessage {
+	var probe struct {
+		ID json.RawMessage `json:"id"`
+	}
+	if json.Unmarshal(data, &probe) != nil {
+		return nil
+	}
+	return probe.ID
+}
+
+// RawID returns the JSON-RPC id exactly as sent (nil when absent).
+func (m *MCPMessage) RawID() json.RawMessage {
+	return m.rawID
+}
+
+// IsKnownMethod reports whether the method is one of the known MCP methods.
+func (m *MCPMessage) IsKnownMethod() bool {
+	return knownMCPMethods[m.Method]
 }
 
 // parseToolCallParams parses tools/call params with strict type validation
