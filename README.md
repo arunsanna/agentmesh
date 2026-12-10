@@ -257,7 +257,7 @@ agent-mesh/
 go build -o bin/agentmesh ./cmd/agentmesh/
 
 # Build Docker image
-docker build -t agentmesh:latest .
+docker build -f docker/Dockerfile -t agentmesh:latest .
 
 # Run tests
 go test -cover ./pkg/...
