@@ -2,17 +2,9 @@
 
 **A policy-enforcing proxy for MCP tool calls.**
 
-## Research Question
-
-> **RQ**: Can MCP-native infrastructure-layer enforcement significantly reduce attack surface when LLM alignment fails?
-
-This question addresses a critical gap in AI agent security: LLM-based guardrails can be bypassed through jailbreaking, and susceptibility varies widely across models. Infrastructure-layer enforcement provides a deterministic fallback that is **immune to prompt injection** - policy decisions are made by code, not convinced by prompts.
-
 ## Key Idea
 
 OPA policies are deterministic code, not prompts, so they cannot be socially engineered. When LLM alignment fails, the infrastructure layer still makes consistent, auditable allow/deny decisions on every MCP tool call, independent of the model that produced it.
-
-Measured results are not reported in this README. See [Evaluation](#evaluation) for the datasets, scripts and raw results in this repository.
 
 ---
 
@@ -137,8 +129,6 @@ AgentMesh provides infrastructure-layer security enforcement, but **does not** d
 
 **Key Principle**: Policies are **manually engineered** and must evolve with new attack patterns. We provide defense-in-depth against known attacks, not learned behavior detection.
 
-**Real-World Attack Surface**: Our curated test sets (OWASP, MCPSecBench) are aligned with real-world MCP incidents documented in 2025. Detection on novel attacks (Policy Puppetry, reasoning exploits) is lower than on curated sets, reflecting a generalization gap between curated and novel threats. Legitimate dangerous operations (DevOps agents needing `kubectl`, security scanners requiring path traversal) can be tuned via identity-based policy exceptions. See [docs/REAL-WORLD-ATTACK-SURFACE.md](docs/REAL-WORLD-ATTACK-SURFACE.md) for attack surface analysis, attacker priorities, and policy tuning examples.
-
 See [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) Section 5 for detailed rationale and examples.
 
 ## Policy Library
@@ -154,27 +144,6 @@ See [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) Section 5 for detailed rational
 | `xxe_detection.rego` | XML external entities | DOCTYPE, ENTITY, file:// protocol |
 | `identity_based_access.rego` | SPIFFE-based authorization | Identity-based tool restrictions |
 | `mcp_attacks.rego` | MCP-specific attacks | Tool poisoning, schema bypass, tool shadowing |
-
-**Policy Maintenance**: See [docs/POLICY-LIFECYCLE.md](docs/POLICY-LIFECYCLE.md) for comprehensive documentation on policy development, update workflows, and lifecycle management (including evidence for same-day hotfix capability).
-
-## Evaluation
-
-The evaluation harness, datasets and raw results live under [evaluation/](evaluation/). Sample sizes and confidence intervals are documented in [evaluation/datasets/DATASET-REFERENCE.md](evaluation/datasets/DATASET-REFERENCE.md).
-
-Coverage:
-
-- Attack detection on curated and novel attack sets, and false positives on benign traffic
-- Jailbreak containment across multiple LLMs
-- Proxy load testing
-- Robustness testing: mutation fuzzing, an LLM-driven red team, and an adaptive adversary
-
-**Key Docs**:
-- [docs/FAILURE-ANALYSIS.md](docs/FAILURE-ANALYSIS.md) - Which attacks succeeded and why
-- [evaluation/results/AI-RED-TEAM-REPORT.md](evaluation/results/AI-RED-TEAM-REPORT.md) - LLM-as-adversary methodology
-- [evaluation/results/ADAPTIVE-ADVERSARY-REPORT.md](evaluation/results/ADAPTIVE-ADVERSARY-REPORT.md) - Multi-round evasion testing
-- [evaluation/scripts/attack_mutator.py](evaluation/scripts/attack_mutator.py) - Mutation fuzzing script
-
-**Important**: Results are on curated test sets. See [docs/RELATED-WORK-COMPARISON.md](docs/RELATED-WORK-COMPARISON.md) for framing and [evaluation/THREATS-TO-VALIDITY.md](evaluation/THREATS-TO-VALIDITY.md) for limitations.
 
 ## Configuration
 
@@ -236,6 +205,7 @@ See [docs/SMOKE_TESTS.md](docs/SMOKE_TESTS.md) for detailed documentation.
 ```
 agent-mesh/
 ├── cmd/agentmesh/       # Main binary
+├── cmd/mock-mcp-server/ # Mock MCP server for local testing
 ├── pkg/
 │   ├── parser/          # MCP JSON-RPC parser
 │   ├── policy/          # OPA integration + hot-reload
@@ -247,7 +217,7 @@ agent-mesh/
 ├── deploy/
 │   ├── kubernetes/      # Raw K8s manifests
 │   └── helm/agentmesh/  # Helm chart
-└── evaluation/          # Experiment scripts + results
+└── docs/                # Install, quick start, threat model
 ```
 
 ## Building
@@ -275,8 +245,6 @@ go test -cover ./pkg/...
 | **Envoy + ext_authz** | Protocol-agnostic; requires custom filter for MCP |
 
 *The blast-radius advantage assumes gateway without equivalent security controls (no mTLS, NetworkPolicy, credential rotation). With hardened gateway deployment (mTLS + NetworkPolicy + monitoring), the blast radius gap narrows but architectural advantages remain: sidecar provides process isolation, independent failure domains, and per-agent policy customization. See [docs/RELATED-WORK-COMPARISON.md](docs/RELATED-WORK-COMPARISON.md) "Fair Comparison" section and [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) Section 5.15 for detailed discussion.
-
-See [docs/RELATED-WORK-COMPARISON.md](docs/RELATED-WORK-COMPARISON.md) for detailed comparison.
 
 ## License
 

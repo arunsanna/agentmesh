@@ -53,7 +53,7 @@ spec:
 ```
 
 **Advantages**:
-- 75% smaller blast radius
+- Smaller blast radius (one agent per proxy)
 - Per-agent policy customization
 - Independent failure domains
 

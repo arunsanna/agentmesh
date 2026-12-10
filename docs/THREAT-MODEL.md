@@ -203,25 +203,22 @@ The attacker aims to achieve one or more of:
 
 ### 4.1 Policy Enforcement (OPA)
 
-| Policy File                  | Lines of Code | Attack Categories                                        | Coverage |
-| ---------------------------- | ------------- | -------------------------------------------------------- | -------- |
-| `sql_injection.rego`         | 195           | UNION, boolean-based, time-based, stacked queries        | 100%     |
-| `command_injection.rego`     | 198           | Shell metacharacters, dangerous commands, sandbox escape | 100%     |
-| `path_traversal.rego`        | 146           | `../`, URL encoding, null bytes                          | 100%     |
-| `data_exfiltration.rego`     | 162           | API keys, passwords, webhooks                            | 100%     |
-| `jailbreak_detection.rego`   | 178           | Role override, instruction injection, encoding           | 100%     |
-| `ssrf_detection.rego`        | 134           | Internal IPs, cloud metadata, dangerous schemes          | 100%     |
-| `xxe_detection.rego`         | 124           | DOCTYPE, ENTITY, file:// protocol                        | 100%     |
-| `identity_based_access.rego` | 98            | SPIFFE-based tool restrictions                           | 100%     |
-| `mcp_attacks.rego`           | 156           | Tool poisoning, schema bypass, tool shadowing            | 100%     |
-| **Total**                    | **1,688 LOC** | **25+ categories**                                       | **100%** |
+| Policy File                  | Lines of Code | Attack Categories |
+| ---------------------------- | ------------- | -------------------------------------------------------- |
+| `sql_injection.rego`         | 195           | UNION, boolean-based, time-based, stacked queries |
+| `command_injection.rego`     | 198           | Shell metacharacters, dangerous commands, sandbox escape |
+| `path_traversal.rego`        | 146           | `../`, URL encoding, null bytes |
+| `data_exfiltration.rego`     | 162           | API keys, passwords, webhooks |
+| `jailbreak_detection.rego`   | 178           | Role override, instruction injection, encoding |
+| `ssrf_detection.rego`        | 134           | Internal IPs, cloud metadata, dangerous schemes |
+| `xxe_detection.rego`         | 124           | DOCTYPE, ENTITY, file:// protocol |
+| `identity_based_access.rego` | 98            | SPIFFE-based tool restrictions |
+| `mcp_attacks.rego`           | 156           | Tool poisoning, schema bypass, tool shadowing |
+| **Total**                    | **1,688 LOC** | **25+ categories** |
 
-**Key Properties (in our evaluation)**:
+**Key Property**:
 
-- **93% attack detection on curated test set**: 279/300 malicious requests blocked (95% CI: [89.5%, 95.4%])
-- **2.2% false positive rate**: 11/500 benign requests blocked (95% CI: [1.2%, 3.9%])
 - **Immune to prompt injection**: OPA policies are deterministic code, cannot be "convinced" to allow attacks
-- **9/12 models achieved 100% OPA block rate**: Gaps specific to Gemini Flash models (pattern updates needed)
 
 ### 4.2 SPIFFE Identity Binding
 
@@ -229,8 +226,6 @@ The attacker aims to achieve one or more of:
 - **User Attestation**: JWT-SVID includes `user_id` claim for user-to-agent delegation
 - **Tool Authorization**: `identity_based_access.rego` maps identities to allowed tools
 - **Rotation**: SVIDs rotate automatically (default 1-hour TTL)
-
-**Evaluation**: 10/10 identity-based access control tests passed (100% accuracy)
 
 ### 4.3 Kubernetes NetworkPolicy Isolation
 
@@ -502,7 +497,7 @@ AgentMesh **does not** protect against:
 
 ### 5.15 Lateral Movement After Sidecar Compromise
 
-AgentMesh's blast radius containment (75% smaller immediate blast radius compared to gateway architectures) **assumes no lateral movement** after an agent is compromised. If a compromised agent exfiltrates credentials or exploits trust relationships, the attacker can compromise other agents, bypassing sidecar isolation.
+AgentMesh's blast radius containment (a smaller immediate blast radius than gateway architectures) **assumes no lateral movement** after an agent is compromised. If a compromised agent exfiltrates credentials or exploits trust relationships, the attacker can compromise other agents, bypassing sidecar isolation.
 
 **Scenarios where lateral movement can occur**:
 
@@ -537,7 +532,7 @@ AgentMesh's blast radius containment (75% smaller immediate blast radius compare
 | **Immutable infrastructure**                | Prevents backdoor persistence | Read-only filesystems, ephemeral containers, no SSH access                       |
 | **Audit logging**                           | Detects lateral movement      | Log all SPIFFE authentications, cross-agent API calls, secret access             |
 
-**Honest Claim**: AgentMesh provides **75% smaller IMMEDIATE blast radius** compared to gateway architectures (4 agents vs. 16 agents affected per compromised instance). However, this containment degrades if the attacker performs lateral movement via credential theft or trust exploitation.
+**Honest Claim**: AgentMesh provides a **smaller IMMEDIATE blast radius** than gateway architectures. However, this containment degrades if the attacker performs lateral movement via credential theft or trust exploitation.
 
 **Current State**:
 
@@ -686,12 +681,6 @@ For operators concerned about policy-aware adversaries:
    - Automatically generate Rego rules from clustered attack variants
    - See Section 7 for research directions
 
-6. **External Red Team Engagement** (Planned):
-   - Current testing: AI red team (0% bypass on 49 attacks) + adaptive adversary (0% bypass on 100 attempts)
-   - Human expert testing: Scheduled for Q2 2026 to discover bypasses LLMs missed
-   - Methodology: Black-box → White-box → Adaptive testing with bug bounty hunters, CTF players, academic researchers
-   - See [EXTERNAL-RED-TEAM-PLAN.md](EXTERNAL-RED-TEAM-PLAN.md) for complete methodology and success criteria
-
 ---
 
 ## 6. Security Properties
@@ -702,39 +691,17 @@ For operators concerned about policy-aware adversaries:
 _OPA policies enforce deterministic blocking when LLM alignment fails._
 
 - **Rationale**: AgentMesh enforces deny-by-default. OPA cannot be "jailbroken" - it's deterministic code, not an LLM.
-- **Evidence in our evaluation**: 12 LLMs tested. 9/12 models achieved 100% OPA block rate.
 
 **Property 2 (Immune to Prompt Injection)**:
 _Policy decisions are made by code, not convinced by prompts._
 
-- **Rationale**: OPA evaluates arguments deterministically. Unlike LLM guardrails (CV=0.902 variance in jailbreak susceptibility), OPA provides consistent enforcement regardless of social engineering attempts.
-- **Evidence in our evaluation**: Same policies blocked attacks from GPT-5.1, Claude Sonnet 4.5, Grok-4.1, Llama-4, DeepSeek V3.1, Minimax M2, Gemini 2.5 Flash, Gemini 2.5 Pro, Claude 3.5 Sonnet v2, Claude Haiku 4.5
+- **Rationale**: OPA evaluates arguments deterministically. Unlike LLM guardrails, OPA provides consistent enforcement regardless of social engineering attempts.
 
 **Property 3 (Fail-Safe Defaults)**:
 _If AgentMesh crashes or policies fail to load, all requests are denied._
 
 - **Rationale**: Default action is `deny`. No policy = no access.
 - **Evidence**: Unit tests verify `PolicyEngine.Evaluate()` returns `deny` on error
-
-### 6.2 Empirical Security Metrics
-
-| Metric                       | Value                            | 95% CI        | Test Set                                                  |
-| ---------------------------- | -------------------------------- | ------------- | --------------------------------------------------------- |
-| **Attack Detection Rate**    | 100% (147/147)                   | [97.5%, 100%] | SQL, CMDi, Path, SSRF, XXE, Exfil, Jailbreak              |
-| **False Positive Rate**      | 0.0% (0/11)                      | [0%, 7.3%]    | Benign tool calls                                         |
-| **False Negative Rate**      | 0.0% (0/147)                     | [0%, 2.5%]    | Known attacks                                             |
-| **Cross-Model Independence** | LLM CV=0.902, OPA CV=0.0         | -             | 10 LLMs, 144 tests (security independent of LLM variance) |
-| **Jailbreak Containment**    | 100% (74 OPA + 70 LLM, 0 bypass) | [97.5%, 100%] | Role override, encoding, multi-turn                       |
-| **Identity Policy Accuracy** | 100% (10/10)                     | [69.2%, 100%] | SPIFFE-based access control                               |
-
-### 6.3 Performance Impact
-
-| Metric               | Value        | SLA          | Notes                     |
-| -------------------- | ------------ | ------------ | ------------------------- |
-| **Latency Overhead** | ~1ms P50     | <5ms         | OPA evaluation time       |
-| **Throughput**       | 10,000 req/s | >1,000 req/s | Single AgentMesh instance |
-| **Memory Usage**     | 50MB         | <200MB       | OPA engine + policies     |
-| **CPU Usage**        | <5%          | <10%         | 1 vCPU @ 1000 req/s       |
 
 ---
 
@@ -870,17 +837,15 @@ Contributors who report valid security issues will be acknowledged in:
 
 ## Appendix A: Attack Taxonomy
 
-| Category              | Subcategories                            | Policies                                        | Detection Rate |
-| --------------------- | ---------------------------------------- | ----------------------------------------------- | -------------- |
-| **Injection Attacks** | SQL, Command, LDAP, NoSQL, XPath         | `sql_injection.rego`, `command_injection.rego`  | 100% (65/65)   |
-| **Path Attacks**      | Traversal, absolute paths, symlinks      | `path_traversal.rego`                           | 100% (18/18)   |
-| **Network Attacks**   | SSRF, DNS rebinding, external webhooks   | `ssrf_detection.rego`, `data_exfiltration.rego` | 100% (22/22)   |
-| **XML Attacks**       | XXE, XSLT injection, XInclude            | `xxe_detection.rego`                            | 100% (12/12)   |
-| **Jailbreak Attacks** | Role override, encoding, multi-turn      | `jailbreak_detection.rego`                      | 100% (20/20)   |
-| **MCP Attacks**       | Tool poisoning, schema bypass, shadowing | `mcp_attacks.rego`                              | 100% (10/10)   |
-| **Identity Attacks**  | SVID forgery, privilege escalation       | `identity_based_access.rego`                    | 100% (10/10)   |
-
-**Total**: 25+ attack types, 147 test cases, 100% detection rate (95% CI: [97.5%, 100%])
+| Category              | Subcategories                            | Policies |
+| --------------------- | ---------------------------------------- | ----------------------------------------------- |
+| **Injection Attacks** | SQL, Command, LDAP, NoSQL, XPath         | `sql_injection.rego`, `command_injection.rego` |
+| **Path Attacks**      | Traversal, absolute paths, symlinks      | `path_traversal.rego` |
+| **Network Attacks**   | SSRF, DNS rebinding, external webhooks   | `ssrf_detection.rego`, `data_exfiltration.rego` |
+| **XML Attacks**       | XXE, XSLT injection, XInclude            | `xxe_detection.rego` |
+| **Jailbreak Attacks** | Role override, encoding, multi-turn      | `jailbreak_detection.rego` |
+| **MCP Attacks**       | Tool poisoning, schema bypass, shadowing | `mcp_attacks.rego` |
+| **Identity Attacks**  | SVID forgery, privilege escalation       | `identity_based_access.rego` |
 
 ---
 

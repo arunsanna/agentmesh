@@ -1,5 +1,5 @@
 ---
-# Real AgentMesh Deployment for USENIX Security 2026 Evaluation
+# Real AgentMesh Deployment
 # Features: SPIRE identity, NetworkPolicy, sidecar injection, multiple agents
 ---
 apiVersion: v1

@@ -83,6 +83,5 @@ docker-compose -f docker-compose.test.yaml down
 ## Next Steps
 
 - **Full Installation**: See [INSTALL.md](INSTALL.md)
-- **Kubernetes Deployment**: See [deploy/kubernetes/README.md](deploy/kubernetes/README.md)
-- **Custom Policies**: See [policies/README.md](policies/README.md)
-- **Evaluation**: See [ARTIFACT-EVALUATION.md](ARTIFACT-EVALUATION.md)
+- **Kubernetes Deployment**: See [deploy/kubernetes/README.md](../deploy/kubernetes/README.md)
+- **Custom Policies**: See [policies/README.md](../policies/README.md)

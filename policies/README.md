@@ -22,7 +22,6 @@ This directory contains Open Policy Agent (OPA) policies for MCP tool authorizat
 
 - **Total Files**: 12
 - **Lines of Code**: 1,688
-- **Detection Rate**: 93% (curated attacks)
 
 ## Usage
 
@@ -116,7 +115,7 @@ Changes to `.rego` files are applied within 500ms without restart.
 
 ## Known Gaps
 
-See [docs/FAILURE-ANALYSIS.md](../docs/FAILURE-ANALYSIS.md) for documented bypass cases:
+Documented bypass cases:
 
 - Unicode fullwidth characters
 - CONCAT-based SQL functions
