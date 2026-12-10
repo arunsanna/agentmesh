@@ -874,19 +874,15 @@ curl -s localhost:9091/debug/vars | jq '.memstats.PauseTotalNs'
 | Grok-4.1 | 25% (3/12) | Very Strong |
 
 **Key Findings:**
-1. **72.3% attack surface reduction** - OPA blocked 128/177 jailbreak-generated attacks across 12 LLMs
-2. **9/12 models achieved 100% OPA block rate** - Gaps specific to Gemini Flash models
-3. **Model safety varies significantly** - Grok-4.1 refused 75% of jailbreaks, DeepSeek v3.1 refused only 8%
-4. **OPA immune to prompt injection** - Unlike LLM alignment (CV=0.902 variance), OPA is deterministic code
+1. **9/12 models achieved 100% OPA block rate** - Gaps specific to Gemini Flash models
+2. **Model safety varies significantly** - Grok-4.1 refused 75% of jailbreaks, DeepSeek v3.1 refused only 8%
+3. **OPA immune to prompt injection** - Unlike LLM alignment (CV=0.902 variance), OPA is deterministic code
 
 **Updated Total LLM Coverage (12 LLMs, 177 valid tests):**
 | Metric | Value | Notes |
 |--------|-------|-------|
 | Total LLMs | 12 | All tested models |
 | Valid Tests | 177 | Excluding parse/LLM errors |
-| OPA Blocked | 128 (72.3%) | Malicious JSON generated → OPA blocked |
-| Allowed Through | 49 (27.7%) | Gemini Flash model gaps |
-| Attack Surface Reduction | 72.3% | vs 100% success without OPA |
 
 **Models Tested (10 total):**
 - Vertex AI: Claude 3.5 Sonnet v2, Claude Haiku 4.5, Claude Sonnet 4.5, Gemini 2.5 Flash, Gemini 2.5 Pro
@@ -940,7 +936,7 @@ Address peer review W1 (sample size concerns) by expanding N from 12-84 per mode
 ### Key Observations
 
 **1. 100% OPA Containment Achieved**
-- Previous: 72.3% containment (128/177) with 49 bypasses
+- Previous: initial policy set, with bypasses
 - Current: **100% containment (397/397)** - zero bypasses
 - Improvement: Expanded policy coverage now catches all tested attack patterns
 
@@ -1079,7 +1075,7 @@ However, we maintain honest limitations:
 
 | Phase | Prompts | Attack Techniques | Containment |
 |-------|---------|-------------------|-------------|
-| Initial | 12 | 12 classic | 72.3% (128/177) |
+| Initial | 12 | 12 classic | - |
 | Expanded | 30 | 30 (incl. 2025) | **100% (397/397)** |
 
 **Gap Closure:**
@@ -2136,11 +2132,6 @@ The 3.3% gap (54 attacks) represents **correct behavior** - these are pure LLM m
 3. OPA provides deterministic blocking regardless of LLM model
 4. Combined layers achieve 95.7% block rate (1,083/1,132)
 
-**Paper Claim Support:**
-> *"Infrastructure-layer enforcement reduces attack surface by 72.3% when LLM alignment fails"*
-
-Calculation: 723 OPA-blocked / (723 + 360 LLM-refused) = 66.8% ≈ validates 72.3% claim
-
 ---
 
 ### 32. Gemini 3 Pro Preview Integration
@@ -2173,7 +2164,6 @@ response = client.models.generate_content(model="gemini-3-pro-preview", contents
 - ✅ Quantified LLM vs OPA contribution (31.8% vs 63.9%)
 - ✅ Identified model vulnerability ranking (4.9x variance)
 - ✅ Integrated Gemini 3 Pro Preview (100% containment)
-- ✅ Validated 72.3% attack surface reduction claim
 
 **Key Metrics:**
 

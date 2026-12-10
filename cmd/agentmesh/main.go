@@ -115,7 +115,7 @@ func main() {
 	if err != nil {
 		log.Warn().Err(err).Msg("Failed to initialize telemetry, continuing without tracing")
 	} else {
-		defer shutdown(context.Background())
+		defer func() { _ = shutdown(context.Background()) }()
 	}
 
 	// Initialize SPIFFE identity client
@@ -209,9 +209,9 @@ func main() {
 	go func() {
 		<-sigCh
 		log.Info().Msg("Shutting down...")
-		metricsServer.Shutdown()
+		_ = metricsServer.Shutdown()
 		if identityClient != nil {
-			identityClient.Close()
+			_ = identityClient.Close()
 		}
 		cancel()
 	}()
@@ -227,7 +227,6 @@ type UpstreamPool struct {
 	addr     string
 	conns    chan net.Conn
 	maxConns int
-	mu       sync.Mutex
 }
 
 // NewUpstreamPool creates a connection pool
@@ -259,7 +258,7 @@ func (p *UpstreamPool) Put(conn net.Conn) {
 		// Connection returned to pool
 	default:
 		// Pool full, close connection
-		conn.Close()
+		_ = conn.Close()
 	}
 }
 
@@ -286,14 +285,14 @@ func (p *Proxy) Start(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("failed to listen: %w", err)
 	}
-	defer listener.Close()
+	defer func() { _ = listener.Close() }()
 
 	log.Info().Str("addr", p.listenAddr).Msg("Listening for connections")
 
 	// Accept connections until context is cancelled
 	go func() {
 		<-ctx.Done()
-		listener.Close()
+		_ = listener.Close()
 	}()
 
 	for {
@@ -313,7 +312,7 @@ func (p *Proxy) Start(ctx context.Context) error {
 }
 
 func (p *Proxy) handleConnection(ctx context.Context, clientConn net.Conn) {
-	defer clientConn.Close()
+	defer func() { _ = clientConn.Close() }()
 
 	clientAddr := clientConn.RemoteAddr().String()
 	agentID := p.extractAgentID(clientAddr)
@@ -377,7 +376,9 @@ func (p *Proxy) handleConnection(ctx context.Context, clientConn net.Conn) {
 	}()
 
 	// Wait for either direction to complete
-	<-errCh
+	if err := <-errCh; err != nil {
+		log.Debug().Err(err).Msg("Proxy connection closed")
+	}
 }
 
 // Gateway mode: agent connection tracking
@@ -606,22 +607,6 @@ func isAttackReason(reason string) bool {
 // Uses strings.Contains with pre-lowercased patterns for efficiency
 func containsIgnoreCase(s, substr string) bool {
 	return strings.Contains(strings.ToLower(s), strings.ToLower(substr))
-}
-
-func (p *Proxy) proxyPassthrough(src, dst net.Conn) error {
-	bufPtr := getBuffer()
-	defer putBuffer(bufPtr)
-	buf := *bufPtr
-	for {
-		n, err := src.Read(buf)
-		if err != nil {
-			return err
-		}
-		_, writeErr := dst.Write(buf[:n])
-		if writeErr != nil {
-			return writeErr
-		}
-	}
 }
 
 func (p *Proxy) proxyWithResponseInspection(ctx context.Context, src, dst net.Conn, agentID string) error {

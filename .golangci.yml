@@ -1,0 +1,9 @@
+version: "2"
+
+linters:
+  exclusions:
+    rules:
+      # opa/rego is deprecated in favour of opa/v1; migrating changes Rego syntax defaults
+      # and is out of scope for the lint-job fix.
+      - linters: [staticcheck]
+        text: "SA1019: github.com/open-policy-agent/opa/rego"

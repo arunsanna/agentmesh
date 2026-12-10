@@ -1,6 +1,6 @@
 # AgentMesh
 
-**Infrastructure-Layer Attack Surface Reduction for MCP-Based AI Agents**
+**A policy-enforcing proxy for MCP tool calls.**
 
 ## Research Question
 
