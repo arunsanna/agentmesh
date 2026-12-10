@@ -32,7 +32,7 @@ make build
 
 ```bash
 # Build image
-docker build -t agentmesh:latest .
+docker build -f docker/Dockerfile -t agentmesh:latest .
 
 # Run with default policies
 docker run -p 9090:9090 -p 9091:9091 \
